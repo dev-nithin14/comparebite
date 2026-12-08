@@ -28,10 +28,14 @@ class ReviewRetriever:
         reviews_df: pd.DataFrame | None = None,
     ) -> None:
         self.vector_store = vector_store
-        self._reviews_by_rid: dict[str, list[dict[str, Any]]] = {}
+        self._reviews_df = reviews_df
+        self._review_positions_by_rid: dict[str, Any] = {}
         if reviews_df is not None and not reviews_df.empty:
-            for rid, grp in reviews_df.groupby("restaurant_id"):
-                self._reviews_by_rid[str(rid)] = grp.to_dict(orient="records")
+            restaurant_ids = reviews_df["restaurant_id"].astype(str)
+            self._review_positions_by_rid = {
+                str(rid): positions
+                for rid, positions in reviews_df.groupby(restaurant_ids, sort=False).indices.items()
+            }
 
     @staticmethod
     def _value_as_text(value: Any) -> str:
@@ -44,10 +48,11 @@ class ReviewRetriever:
         top_k: int = 5,
     ) -> list[dict[str, Any]]:
         """Retrieve relevant reviews for a single restaurant from structured_reviews."""
-        records = self._reviews_by_rid.get(str(restaurant_id), [])
-        if not records:
+        positions = self._review_positions_by_rid.get(str(restaurant_id))
+        if positions is None or self._reviews_df is None:
             return []
 
+        records = self._reviews_df.iloc[positions].to_dict(orient="records")
         terms = [t for t in re.findall(r"[a-zA-Z0-9]+", query.lower()) if len(t) > 2]
         scored: list[tuple[int, dict[str, Any]]] = []
         for rec in records:
@@ -98,7 +103,7 @@ class ReviewRetriever:
             except Exception:
                 raw_results = []
 
-        if not raw_results and self._reviews_by_rid:
+        if not raw_results and self._review_positions_by_rid:
             return self._keyword_retrieve(restaurant_id, query, top_k=top_k)
 
         formatted: list[dict[str, Any]] = []

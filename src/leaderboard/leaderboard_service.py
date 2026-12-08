@@ -22,11 +22,6 @@ class LeaderboardService:
         self.food_items_df = food_items_df
         self.reviews_df = reviews_df
         self._reviews_by_rid = reviews_by_rid
-        if self._reviews_by_rid is None and reviews_df is not None and not reviews_df.empty:
-            self._reviews_by_rid = {
-                str(rid): grp[["review_rating", "review_text"]].to_dict(orient="records")
-                for rid, grp in reviews_df.groupby("restaurant_id")
-            }
 
     def get_leaderboard(
         self,

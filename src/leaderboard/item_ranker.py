@@ -40,14 +40,14 @@ def rank_food_items(
     if valid.empty:
         return []
 
-    # Pre-index reviews by restaurant_id (only for relevant restaurants if not precomputed)
+    review_positions_by_rid: dict[str, Any] | None = None
     if reviews_by_rid is None:
-        reviews_by_rid = {}
         if reviews_df is not None and not reviews_df.empty:
-            target_rids = set(valid["restaurant_id"].astype(str))
-            sub_reviews = reviews_df[reviews_df["restaurant_id"].astype(str).isin(target_rids)]
-            for rid, grp in sub_reviews.groupby("restaurant_id"):
-                reviews_by_rid[str(rid)] = grp[["review_rating", "review_text"]].to_dict(orient="records")
+            restaurant_ids = reviews_df["restaurant_id"].astype(str)
+            review_positions_by_rid = {
+                str(rid): positions
+                for rid, positions in reviews_df.groupby(restaurant_ids, sort=False).indices.items()
+            }
 
     aggregated: list[dict[str, Any]] = []
     for (rid, norm_key), grp in valid.groupby(["restaurant_id", "norm_key"]):
@@ -56,21 +56,44 @@ def rank_food_items(
         rest_name = str(grp.iloc[0].get("restaurant_name") or "Unknown")
         location = grp.iloc[0].get("location")
 
-        rest_reviews = reviews_by_rid.get(rid_str, [])
-        matching_revs = [
-            r for r in rest_reviews if norm_key in normalize_dish_name(r.get("review_text", ""))
-        ]
-
         pos_count = 0
         neg_count = 0
-        for r in matching_revs:
-            score = parse_numeric_rating(r.get("review_rating"))
+        matching_count = 0
+        if reviews_by_rid is not None:
+            matching_reviews = [
+                review
+                for review in reviews_by_rid.get(rid_str, [])
+                if norm_key in normalize_dish_name(review.get("review_text", ""))
+            ]
+            matching_count = len(matching_reviews)
+            review_values = (
+                (review.get("review_rating") for review in matching_reviews)
+            )
+        elif review_positions_by_rid is not None and reviews_df is not None:
+            positions = review_positions_by_rid.get(rid_str)
+            if positions is not None:
+                matching_ratings = [
+                    rating
+                    for rating, text in reviews_df.iloc[positions][
+                        ["review_rating", "review_text"]
+                    ].itertuples(index=False, name=None)
+                    if norm_key in normalize_dish_name(text)
+                ]
+                matching_count = len(matching_ratings)
+                review_values = iter(matching_ratings)
+            else:
+                review_values = iter(())
+        else:
+            review_values = iter(())
+
+        for rating in review_values:
+            score = parse_numeric_rating(rating)
             if score is not None and score >= 3.5:
                 pos_count += 1
             elif score is not None and score <= 2.5:
                 neg_count += 1
 
-        mention_count = max(len(matching_revs), len(grp))
+        mention_count = max(matching_count, len(grp))
         if pos_count > 0 and neg_count > 0:
             summary = f"Mixed feedback across {mention_count} mention(s) ({pos_count} positive, {neg_count} negative)."
         elif pos_count > 0:

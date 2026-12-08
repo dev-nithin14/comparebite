@@ -456,7 +456,6 @@ def get_food_leaderboard(
         service = LeaderboardService(
             filtered_food,
             ctx.reviews_df,
-            reviews_by_rid=ctx.leaderboard_service._reviews_by_rid,
         )
 
     return service.get_leaderboard(location=loc, restaurant_id=restaurant_id, top_n=limit)
