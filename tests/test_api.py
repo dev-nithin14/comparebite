@@ -197,7 +197,7 @@ def _setup_test_context(tmp_path: Path) -> AppContext:
 def test_vector_store_can_be_disabled_for_deployment(tmp_path: Path, monkeypatch):
     source_ctx = _setup_test_context(tmp_path)
     monkeypatch.setenv("ENABLE_VECTOR_STORE", "false")
-    monkeypatch.setattr("src.api.routes.ReviewVectorStore", lambda: object())
+    monkeypatch.setattr("src.api.routes._create_review_vector_store", lambda: object())
 
     ctx = AppContext(
         restaurants_df=source_ctx.restaurants_df,

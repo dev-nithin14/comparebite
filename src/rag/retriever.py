@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
-from src.rag.vector_store import ReviewVectorStore
+if TYPE_CHECKING:
+    from src.rag.vector_store import ReviewVectorStore
 
 ASPECT_QUERIES: dict[str, str] = {
     "food": "food quality, taste, freshness, flavour, delicious, bland",

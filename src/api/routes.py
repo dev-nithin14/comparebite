@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -20,15 +20,23 @@ from src.leaderboard.leaderboard_service import LeaderboardService
 from src.llm.client import GroqLLMClient
 from src.location.location_service import DISTANCE_UNAVAILABLE_NOTE, LocationService
 from src.rag.retriever import ReviewRetriever
-from src.rag.vector_store import ReviewVectorStore
 from src.recommendations.preference_filter import filter_by_preferences
 from src.recommendations.ranker import rank_restaurants
 from src.recommendations.recommendation_service import RecommendationService
+
+if TYPE_CHECKING:
+    from src.rag.vector_store import ReviewVectorStore
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["CompareBite"])
 
 PROCESSED_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"
+
+
+def _create_review_vector_store() -> ReviewVectorStore:
+    from src.rag.vector_store import ReviewVectorStore
+
+    return ReviewVectorStore()
 
 
 class AppContext:
@@ -70,7 +78,7 @@ class AppContext:
                 logger.info("Vector store initialization is disabled.")
             else:
                 try:
-                    self.vector_store = ReviewVectorStore()
+                    self.vector_store = _create_review_vector_store()
                 except Exception as exc:
                     logger.warning("Vector store initialization failed: %s", exc)
                     self.vector_store = None
