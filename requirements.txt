@@ -1,0 +1,11 @@
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+pandas>=2.2,<3
+numpy>=1.26,<3
+pyarrow>=15,<30
+python-dotenv>=1,<2
+groq>=0.9,<1
+chromadb>=0.5,<2
+fastembed>=0.3,<1
+datasets>=2.19,<5
+huggingface_hub>=0.23,<2

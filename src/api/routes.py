@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from typing import Any, Optional
 
@@ -65,11 +66,14 @@ class AppContext:
 
         self.vector_store = vector_store
         if self.vector_store is None:
-            try:
-                self.vector_store = ReviewVectorStore()
-            except Exception as exc:
-                logger.warning("Vector store initialization failed: %s", exc)
-                self.vector_store = None
+            if os.getenv("ENABLE_VECTOR_STORE", "true").strip().lower() in {"0", "false", "no"}:
+                logger.info("Vector store initialization is disabled.")
+            else:
+                try:
+                    self.vector_store = ReviewVectorStore()
+                except Exception as exc:
+                    logger.warning("Vector store initialization failed: %s", exc)
+                    self.vector_store = None
 
         self.retriever = ReviewRetriever(self.vector_store, reviews_df=self.reviews_df)
         self.llm_client = llm_client or GroqLLMClient()
