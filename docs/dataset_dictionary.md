@@ -6,6 +6,14 @@
 **Columns:** `17`  
 **Exact Duplicate Rows:** `0` *(Note: the same restaurant can appear across multiple `listed_in(type)` or `listed_in(city)` listings and is deduplicated during cleaning.)*
 
+## 0. Supplemental Mysuru Place Listings
+
+The runtime catalog adds 60 community-mapped place records (20 restaurants, 20 cafes, and 20 fast-food places) from OpenStreetMap search results retrieved on 2026-12-09. The snapshot is stored separately at `data/supplemental/mysuru_openstreetmap.csv`; it does not add ratings or reviews to the Bengaluru review dataset.
+
+Each record retains its OpenStreetMap node/way ID and source URL. Names, category, locality, and available road/suburb fields come from the map response. Cuisine, ratings, votes, prices, online ordering, and table booking are left unknown when not supplied. `rest_type` is a display mapping of the OSM amenity type (`restaurant`, `cafe`, or `fast_food`). Listing status and current business availability are not verified.
+
+The derived supplement is subject to the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Attribute the data to [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright); attribution is shown in the site footer and per-record links are available in discovery results.
+
 ---
 
 ## 1. Schema, Data Types & Missing Values

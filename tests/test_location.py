@@ -3,6 +3,7 @@
 import pandas as pd
 
 from src.location.location_service import DISTANCE_UNAVAILABLE_NOTE, LocationService
+from src.location.location_matcher import LocationMatcher
 
 
 def _sample_df() -> pd.DataFrame:
@@ -53,3 +54,35 @@ def test_discover_missing_and_no_match():
     no_match = service.discover_by_location(manual_location="Whitefield")
     assert no_match["restaurants"] == []
     assert "No restaurants found" in no_match["note"]
+
+
+def test_mysore_alias_matches_city_listings_without_mysore_road_false_positives():
+    restaurants = pd.DataFrame(
+        [
+            {
+                "restaurant_id": "osm_mysuru",
+                "name": "Mysuru Cafe",
+                "location": "Sarasvatipuram",
+                "listed_in_city": "Mysuru",
+                "address": "Mysuru, Karnataka",
+                "city_aliases": "Mysore; Mysuru",
+            },
+            {
+                "restaurant_id": "blr_mysore_road",
+                "name": "Bengaluru Restaurant",
+                "location": "Mysore Road",
+                "listed_in_city": "Banashankari",
+                "address": "Mysore Road, Bengaluru",
+                "city_aliases": None,
+            },
+        ]
+    )
+    matcher = LocationMatcher(restaurants)
+
+    for query in ("Mysore", "Mysuru"):
+        matches = matcher.match_by_locality(query)
+        assert matches["restaurant_id"].tolist() == ["osm_mysuru"]
+    assert matcher.match_by_locality("Mysore Road")["restaurant_id"].tolist() == [
+        "blr_mysore_road"
+    ]
+    assert {"Mysore", "Mysuru"}.issubset(matcher.list_available_locations())

@@ -38,6 +38,8 @@ class RecommendationService:
         food_item: str | None = None,
         max_budget: float | None = None,
         top_n: int = 10,
+        query: str | None = None,
+        min_rating: float | None = None,
     ) -> dict[str, Any]:
         """Return ranked restaurant recommendations with explanations."""
         if location and location.strip():
@@ -45,10 +47,40 @@ class RecommendationService:
         else:
             candidates = self.restaurants_df.copy()
 
+        if not candidates.empty and query and query.strip():
+            term = query.strip().lower()
+            matching_food_ids: set[str] = set()
+            if self.food_items_df is not None and not self.food_items_df.empty:
+                matching_food_ids = set(
+                    self.food_items_df[
+                        self.food_items_df["food_item_normalized"]
+                        .fillna("")
+                        .astype(str)
+                        .str.lower()
+                        .str.contains(term, regex=False)
+                    ]["restaurant_id"].astype(str)
+                )
+            search_mask = (
+                candidates["name"].fillna("").astype(str).str.lower().str.contains(term, regex=False)
+                | candidates["cuisines"].fillna("").astype(str).str.lower().str.contains(term, regex=False)
+                | candidates["restaurant_id"].astype(str).isin(matching_food_ids)
+            )
+            candidates = candidates[search_mask]
+
         if candidates.empty:
             return {
                 "count": 0,
                 "note": f"No matching restaurants found for location '{location}'.",
+                "recommendations": [],
+            }
+
+        if min_rating is not None and "rate" in candidates.columns:
+            candidates = candidates[candidates["rate"].notna() & (candidates["rate"] >= min_rating)]
+
+        if candidates.empty:
+            return {
+                "count": 0,
+                "note": "No restaurants met the minimum dataset rating.",
                 "recommendations": [],
             }
 

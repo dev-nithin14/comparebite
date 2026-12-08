@@ -9,6 +9,7 @@ import pandas as pd
 from src.guardrails.evidence import (
     INSUFFICIENT_DIMENSION_MSG,
     INSUFFICIENT_WINNER_MSG,
+    MIN_REVIEWS_FOR_COMPARISON,
     check_sufficient_reviews,
     has_dimension_evidence,
 )
@@ -77,6 +78,7 @@ class ComparisonService:
         if "votes" in matches.columns:
             matches = matches.sort_values(by="votes", ascending=False)
         row = matches.iloc[0]
+        votes = row.get("votes")
         return {
             "restaurant_id": str(row["restaurant_id"]),
             "name": row["name"],
@@ -84,10 +86,12 @@ class ComparisonService:
             "cuisines": None if pd.isna(row.get("cuisines")) else row["cuisines"],
             "rest_type": None if pd.isna(row.get("rest_type")) else row["rest_type"],
             "rate": None if pd.isna(row.get("rate")) else float(row["rate"]),
-            "votes": int(row.get("votes") or 0),
+            "votes": None if pd.isna(votes) else int(votes),
             "approx_cost_for_two": (
                 None if pd.isna(row.get("approx_cost_for_two")) else float(row["approx_cost_for_two"])
             ),
+            "data_source": row.get("data_source"),
+            "source_url": row.get("source_url"),
         }
 
     def _summarize_dimension(
@@ -130,8 +134,70 @@ class ComparisonService:
 
         return (
             f"{_stats(meta_a, analysis_a)} {_stats(meta_b, analysis_b)} "
-            "Neither restaurant is declared an automatic winner; compare the dimension-wise evidence above based on your preference."
+            "Review excerpts are supporting context, not a complete or statistically representative sample of every customer's experience."
         )
+
+    @staticmethod
+    def _build_recommendation(
+        meta_a: dict[str, Any],
+        meta_b: dict[str, Any],
+        evidence_sufficient: bool,
+    ) -> dict[str, Any]:
+        """Recommend a clearly higher-rated option only when both have enough review evidence."""
+        rating_a = meta_a.get("rate")
+        rating_b = meta_b.get("rate")
+        result: dict[str, Any] = {
+            "status": "insufficient_evidence",
+            "winner": None,
+            "basis": "overall_dataset_rating",
+            "ratings": {"restaurant_a": rating_a, "restaurant_b": rating_b},
+            "rating_gap": None,
+            "minimum_rating_gap": 0.2,
+            "reason": "",
+        }
+
+        if rating_a is None or rating_b is None:
+            result["reason"] = (
+                "A dataset rating is missing for at least one restaurant, so there is not enough "
+                "information to recommend an overall pick."
+            )
+            return result
+
+        gap = abs(float(rating_a) - float(rating_b))
+        result["rating_gap"] = round(gap, 2)
+
+        if not evidence_sufficient:
+            result["reason"] = (
+                f"Both restaurants need at least {MIN_REVIEWS_FOR_COMPARISON} distinct retrieved reviews "
+                "before CompareBite can make an evidence-supported recommendation. The dataset ratings "
+                f"are {float(rating_a):.1f}/5 and {float(rating_b):.1f}/5, but that snapshot alone is "
+                "not enough to name an overall winner."
+            )
+            return result
+
+        if gap < 0.2:
+            result["status"] = "close_call"
+            result["reason"] = (
+                f"The dataset ratings are close ({float(rating_a):.1f}/5 vs "
+                f"{float(rating_b):.1f}/5). There is no clear rating-based pick; compare the "
+                "restaurant-specific review evidence and choose by your priorities."
+            )
+            return result
+
+        winner = meta_a if float(rating_a) > float(rating_b) else meta_b
+        result["status"] = "recommended"
+        result["winner"] = {
+            "restaurant_id": winner["restaurant_id"],
+            "name": winner["name"],
+            "rate": winner["rate"],
+        }
+        result["reason"] = (
+            f"{winner['name']} has the higher overall dataset rating "
+            f"({float(winner['rate']):.1f}/5, a {gap:.1f}-point lead). Both restaurants have "
+            f"at least {MIN_REVIEWS_FOR_COMPARISON} distinct retrieved reviews. Treat this as a "
+            "rating-led recommendation, not a guarantee of personal fit."
+        )
+        return result
 
     def _analyze_restaurant_dimensions(self, restaurant_id: str) -> dict[str, Any]:
         dimensions: dict[str, Any] = {}
@@ -240,6 +306,10 @@ class ComparisonService:
                 meta_a, analysis_a, meta_b, analysis_b
             )
 
+        recommendation = self._build_recommendation(
+            meta_a, meta_b, evidence_sufficient=ok_a and ok_b
+        )
+
         def retrieval_mode(reviews: list[dict[str, Any]]) -> str:
             modes = {review.get("retrieval_mode", "unknown") for review in reviews}
             if not modes:
@@ -261,4 +331,5 @@ class ComparisonService:
             },
             "warnings": warnings,
             "conclusion": conclusion,
+            "recommendation": recommendation,
         }

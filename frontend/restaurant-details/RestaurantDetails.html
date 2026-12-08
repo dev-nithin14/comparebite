@@ -170,6 +170,7 @@
             vertical-align: middle;
         }
     </style>
+    <link rel="stylesheet" href="../shared/site.css">
 </head>
 
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -246,13 +247,18 @@
             <!-- Restaurant Profile Hero -->
             <section class="grid grid-cols-1 gap-gutter-lg lg:grid-cols-12">
                 <div class="lg:col-span-5 rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col justify-center gap-gutter-md">
+                    <div class="cb-detail-photo">
+                        <img id="detail-image" src="" alt="Representative cuisine inspiration" loading="lazy" decoding="async">
+                        <span class="cb-photo-caption">Representative cuisine image</span>
+                    </div>
                     <span class="inline-flex h-14 w-14 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
                         <span class="material-symbols-outlined text-headline-md" aria-hidden="true">restaurant</span>
                     </span>
                     <div>
-                        <span class="font-label text-label-md text-light-primary">Dataset Profile</span>
+                        <span id="detail-source-label" class="font-label text-label-md text-light-primary">Dataset Profile</span>
                         <p id="detail-address" class="font-body text-body-md text-light-on-surface mt-gutter-xs">Loading address...</p>
                         <p id="detail-services" class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs"></p>
+                        <a id="detail-source-link" class="hidden mt-gutter-xs font-label text-label-md text-light-primary underline" target="_blank" rel="noopener noreferrer">OpenStreetMap source record</a>
                     </div>
                 </div>
 
@@ -338,7 +344,7 @@
                 class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
                 <div class="flex flex-col gap-gutter-xs">
                     <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
-                    <p class="font-body text-body-md text-light-on-surface-variant">Uses restaurant and review records from the Zomato dataset; review retrieval methods are identified in the results.</p>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Bengaluru uses a Zomato-derived review dataset. Mysuru entries are listing-only; ratings/reviews are unavailable and current availability is unverified. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline hover:text-light-primary">© OpenStreetMap contributors · ODbL 1.0</a>.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-lg">
                     <a href="../discover-nearby/DiscoverNearby.html"
@@ -361,6 +367,7 @@
 
 
     <script src="../shared/api.js"></script>
+    <script src="../shared/assistant.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async function () {
             var rid = CompareBite.getQueryParam('id');
@@ -378,7 +385,20 @@
 
                 var data = await CompareBite.apiGet('/api/restaurants/' + encodeURIComponent(rid));
                 var m = data.metadata;
+                var detailImage = document.getElementById('detail-image');
+                if (detailImage) {
+                    detailImage.src = CompareBite.getFoodImage((m.name || '') + ' ' + (m.cuisines || ''));
+                    detailImage.alt = 'Representative ' + (m.cuisines || 'restaurant') + ' food photo; not venue photography';
+                }
                 document.getElementById('detail-name').textContent = m.name || 'Unknown';
+                document.getElementById('detail-source-label').textContent = m.data_source === 'OpenStreetMap'
+                    ? 'OpenStreetMap listing · no review data'
+                    : 'Zomato-derived dataset profile';
+                var detailSourceLink = document.getElementById('detail-source-link');
+                if (m.data_source === 'OpenStreetMap' && m.source_url) {
+                    detailSourceLink.href = m.source_url;
+                    detailSourceLink.classList.remove('hidden');
+                }
                 document.getElementById('detail-sub').textContent = (m.cuisines || 'Cuisine not listed') + ' • ' + (m.location || 'Area not listed');
                 document.getElementById('detail-address').textContent = m.address || 'Address not listed in dataset';
                 document.getElementById('detail-services').textContent = 'Type: ' + (m.rest_type || 'N/A')
@@ -402,11 +422,13 @@
                         : data.retrieval_mode === 'mixed'
                             ? 'mixed semantic-vector and keyword retrieval'
                             : 'no retrieval method';
-                document.getElementById('detail-overview').textContent = data.indexed_reviews_used
-                    ? 'Retrieved ' + data.indexed_reviews_used + ' actual review(s) using ' + retrievalLabel
-                        + ' from ' + data.dataset_review_count + ' dataset review(s).'
-                    : 'No review evidence was retrieved using ' + retrievalLabel + '. '
-                        + data.dataset_review_count + ' review(s) are available in the dataset.';
+                document.getElementById('detail-overview').textContent = m.data_source === 'OpenStreetMap'
+                    ? 'This is a community-mapped OpenStreetMap listing. No ratings or review records are included; current place availability is unverified.'
+                    : data.indexed_reviews_used
+                        ? 'Retrieved ' + data.indexed_reviews_used + ' actual review(s) using ' + retrievalLabel
+                            + ' from ' + data.dataset_review_count + ' dataset review(s).'
+                        : 'No review evidence was retrieved using ' + retrievalLabel + '. '
+                            + data.dataset_review_count + ' review(s) are available in the dataset.';
 
                 var cmpBtn = document.getElementById('detail-compare-btn');
                 cmpBtn.addEventListener('click', function () {

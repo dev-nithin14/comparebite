@@ -17,6 +17,10 @@ logger = logging.getLogger(__name__)
 DEFAULT_MODEL = "llama-3.1-8b-instant"
 
 
+class LLMClientError(RuntimeError):
+    """Raised when a configured LLM request cannot be completed."""
+
+
 class GroqLLMClient:
     """Wrapper around Groq chat completions with environment-based API key loading."""
 
@@ -72,3 +76,33 @@ class GroqLLMClient:
                 "LLM service is temporarily unavailable. "
                 "Please review the retrieved customer snippets and restaurant metadata directly."
             )
+
+    def generate_json(
+        self,
+        user_prompt: str,
+        system_prompt: str,
+        max_tokens: int = 400,
+    ) -> str:
+        """Return a JSON-mode completion or raise an explicit provider error."""
+        if self._client is None:
+            raise LLMClientError("GROQ_API_KEY is not configured.")
+
+        try:
+            response = self._client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                temperature=0,
+                max_tokens=max_tokens,
+                response_format={"type": "json_object"},
+            )
+        except Exception as exc:
+            logger.exception("Groq JSON completion failed")
+            raise LLMClientError("The AI provider could not complete the request.") from exc
+
+        content = response.choices[0].message.content
+        if not content:
+            raise LLMClientError("The AI provider returned an empty response.")
+        return content

@@ -1,0 +1,61 @@
+restaurant_id,name,location,listed_in_city,address,cuisines,rest_type,rate,votes,approx_cost_for_two,online_order,book_table,city_aliases,data_source,source_url
+osm_node_4662805490,Hotel Udupi,Vani Vilas,Mysuru,"Ramanuja Road, Vani Vilas, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/4662805490
+osm_node_2041861215,Rajabhavan Hotel,Vani Vilas,Mysuru,"Lakshmivilas Road, Vani Vilas, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/2041861215
+osm_node_1638073734,Parklane Hotel,Nazarbad,Mysuru,"Sri Harsha Road, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1638073734
+osm_node_1153369464,Hotel Zameera,Mandi Mohalla,Mysuru,"Chandragupta Road, Mandi Mohalla, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153369464
+osm_node_13623511630,Infinit,Nazarbad,Mysuru,"Bangalore Nilgiri Road, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/13623511630
+osm_node_1153302101,Indra Cafe's Paras,Mandi Mohalla,Mysuru,"Sayyaji Rao Road, Mandi Mohalla, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153302101
+osm_node_8188056278,The Veg Kitchen Vegetarian Restaurant,Vani Vilas,Mysuru,"Ramavilas road, Vani Vilas, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/8188056278
+osm_node_1153369633,Hotel Iyengar's,Mandi Mohalla,Mysuru,"Chandragupta Road, Mandi Mohalla, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153369633
+osm_node_3277984105,Madwadi Gujrathi,Nazarbad,Mysuru,"Soji Street, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3277984105
+osm_node_1153369413,Arun Darshan,Mandi Mohalla,Mysuru,"Chandragupta Road, Mandi Mohalla, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153369413
+osm_node_1153369741,Hotel Santosh,Mandi Mohalla,Mysuru,"Chandragupta Road, Mandi Mohalla, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153369741
+osm_node_8188056154,Om Shanthi (Hotel Siddharta) - Vegetarian Restaurant,Nazarbad,Mysuru,"Guest House Road, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/8188056154
+osm_node_1153301916,RRR Hotel,Mandi Mohalla,Mysuru,"Gandhi Square, Mandi Mohalla, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153301916
+osm_way_1254511630,Hotel Harigovindas,Vani Vilas,Mysuru,"Vani Vilasa Road, Vani Vilas, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/way/1254511630
+osm_node_6832323686,Mylary Agrahara,Vani Vilas,Mysuru,"Sayyaji Rao Road, Vani Vilas, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/6832323686
+osm_node_6857703585,New Lakshmi Bavana,Vani Vilas,Mysuru,"6th Cross Road, Vani Vilas, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/6857703585
+osm_node_1153301848,Pai Vista,Nazarbad,Mysuru,"Bangalore Nilgiri Road, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1153301848
+osm_node_7174452685,Gufha,Nazarbad,Mysuru,"Nazarabad Main Road, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/7174452685
+osm_node_11114310142,Hotel Anand Vihar,Ittigegudu,Mysuru,"Lokaranjan Mahal Road, Ittigegudu, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/11114310142
+osm_node_601688264,Sandesh The Prince,Nazarbad,Mysuru,"Nazarabad Main Road, Nazarbad, Mysuru",,Restaurant,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/601688264
+osm_node_5857412189,Cafe Aramane,Vani Vilas,Mysuru,"Sayyaji Rao Road, Vani Vilas, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/5857412189
+osm_node_12012809160,Mud Café,Vani Vilas,Mysuru,"Lakshmi Vilas Road, Vani Vilas, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/12012809160
+osm_node_1798362543,Cafe Pascucci,Gokulam,Mysuru,"Adipampa Road, Gokulam, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1798362543
+osm_node_7079234288,Murali café,Mandi Mohalla,Mysuru,"Soji Street, Mandi Mohalla, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/7079234288
+osm_node_4253741489,Hangout Cafe & Bistro,Vani Vilas,Mysuru,"Narayana Shastri Road, Vani Vilas, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/4253741489
+osm_node_3630694225,New Mysore Refreshments,Ittigegudu,Mysuru,"4th Cross Road, Ittigegudu, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3630694225
+osm_node_3630715124,Cafeteria,Ittigegudu,Mysuru,"Manasara Road, Ittigegudu, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3630715124
+osm_node_540647812,Cafe Coffee Day,Mandi Mohalla,Mysuru,"D. Devaraja Urs Road, Mandi Mohalla, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/540647812
+osm_node_12876957233,Minimal Roasters,Mandi Mohalla,Mysuru,"Hunusur Road, Mandi Mohalla, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/12876957233
+osm_node_3564755098,The Old House,Chamarajapuram,Mysuru,"Jhansi Lakshmibai Road, Chamarajapuram, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3564755098
+osm_node_6715313685,Hotel New Quba Mess,Mandi Mohalla,Mysuru,"Ashoka Road, Mandi Mohalla, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/6715313685
+osm_way_1259067911,Rail Coach Café,Mandi Mohalla,Mysuru,"Krishnaraja Sagara Road, Mandi Mohalla, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/way/1259067911
+osm_node_11704288358,Yashraj Cafeteria,Mandi Mohalla,Mysuru,"Krishnaraja Sagara Road, Mandi Mohalla, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/11704288358
+osm_node_13380386051,Ananda,JP Nagar,Mysuru,"Ooty Road, JP Nagar, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/13380386051
+osm_node_1681403715,Cafe Coffee Day,Sarasvatipuram,Mysuru,"New Kantharaje Urs Road, Sarasvatipuram, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1681403715
+osm_node_5080844258,Frosting,Yadavagiri,Mysuru,"Valmiki Road, Yadavagiri, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/5080844258
+osm_way_521447628,King's Coffee Co.,Yadavagiri,Mysuru,"Nelson Mandela Road, Yadavagiri, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/way/521447628
+osm_node_1638033405,Corner House,Yadavagiri,Mysuru,"Valmiki Road, Yadavagiri, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1638033405
+osm_node_1575103358,New Canteen,Ashokapuram,Mysuru,"Mananthavady Road, Ashokapuram, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1575103358
+osm_node_8976560461,Cafe Coffee Day,Sarasvatipuram,Mysuru,"Vishvamanava Road, Sarasvatipuram, Mysuru",,Cafe,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/8976560461
+osm_node_2006120274,KFC,Mandi Mohalla,Mysuru,"Albert Victor Road, Mandi Mohalla, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/2006120274
+osm_node_1638069835,Domino's,Mandi Mohalla,Mysuru,"Ashoka Road, Mandi Mohalla, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1638069835
+osm_node_541329955,Papa John's,Nazarbad,Mysuru,"Bangalore Nilgiri Road, Nazarbad, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/541329955
+osm_node_3216971069,Goli,Vani Vilas,Mysuru,"Narayana Shastri Road, Vani Vilas, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3216971069
+osm_way_358055718,Road Side Chat,Vani Vilas,Mysuru,"Vani Vilasa Road, Vani Vilas, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/way/358055718
+osm_node_4771160127,Shri Vinayaka,Mandi Mohalla,Mysuru,"Narayana Shastri Road, Mandi Mohalla, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/4771160127
+osm_node_3523796694,Dolphin,Chamarajapuram,Mysuru,"Diwan's Road, Chamarajapuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3523796694
+osm_node_13646947501,Gopi Condiments,Vani Vilas,Mysuru,"Chamaraja Double Road, Vani Vilas, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/13646947501
+osm_node_6856655786,Davanagere Benne Dose,Chamarajapuram,Mysuru,"D. Subbaiah Road, Chamarajapuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/6856655786
+osm_node_3630715123,KFC,Ittigegudu,Mysuru,"Manasara Road, Ittigegudu, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3630715123
+osm_node_3630715122,Domino's,Ittigegudu,Mysuru,"Manasara Road, Ittigegudu, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3630715122
+osm_node_2403668129,McDonald's,Mandi Mohalla,Mysuru,"Jhansi Lakshmibai Road, Mandi Mohalla, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/2403668129
+osm_node_3997947137,Donne Biryani,Sarasvatipuram,Mysuru,"Sarasvatipuram 4th Main, Sarasvatipuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3997947137
+osm_node_13098881855,Chutney Dips,Sarasvatipuram,Mysuru,"೭ನೇ ಮುಖ್ಯ ರಸ್ತೆ, Sarasvatipuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/13098881855
+osm_node_1681406178,Bombay Tiffanys Sweets and Chats,Sarasvatipuram,Mysuru,"New Kantharaje Urs Road, Sarasvatipuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1681406178
+osm_node_13065058601,Aladdin Shawarma,Yadavagiri,Mysuru,"Sayyaji Rao Road, Yadavagiri, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/13065058601
+osm_node_5080844260,Pataka,Yadavagiri,Mysuru,"Valmiki Road, Yadavagiri, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/5080844260
+osm_node_1653868856,Dolphin Bakes 'N' Ice Creams,Sarasvatipuram,Mysuru,"Vishvamanava Road, Sarasvatipuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/1653868856
+osm_way_521447612,U.S Pizza,Sarasvatipuram,Mysuru,"Sahukar Chennaiah Road, Sarasvatipuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/way/521447612
+osm_node_3058472818,Domino's,Sarasvatipuram,Mysuru,"Vishvamanava Road, Sarasvatipuram, Mysuru",,Fast Food,,,,,,Mysore; Mysuru,OpenStreetMap,https://www.openstreetmap.org/node/3058472818

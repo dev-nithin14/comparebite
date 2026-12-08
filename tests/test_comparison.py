@@ -142,6 +142,8 @@ def test_comparison_service_side_by_side_and_insufficient_evidence(tmp_path: Pat
     # Insufficient reviews for Tiny Cafe -> INSUFFICIENT_WINNER_MSG
     res = service.compare("Mane Thindi", "Tiny Cafe")
     assert res["conclusion"] == INSUFFICIENT_WINNER_MSG
+    assert res["recommendation"]["status"] == "insufficient_evidence"
+    assert res["recommendation"]["winner"] is None
     assert len(res["warnings"]) == 1
     assert res["restaurant_a"]["dimensions"]["food"]["evidence"]
 
@@ -160,4 +162,24 @@ def test_comparison_conclusion_stays_evidence_grounded_when_llm_is_configured():
     result = service.compare("A", "B")
 
     assert "conclusion" in result
-    assert "Neither restaurant is declared an automatic winner" in result["conclusion"]
+    assert result["recommendation"]["status"] == "close_call"
+    assert result["recommendation"]["winner"] is None
+    assert "not a complete or statistically representative sample" in result["conclusion"]
+
+
+def test_comparison_recommends_higher_rating_when_review_evidence_is_sufficient():
+    restaurants = pd.DataFrame([
+        {"restaurant_id": "ra", "name": "A", "name_normalized": "a", "rate": 4.1, "votes": 20},
+        {"restaurant_id": "rb", "name": "B", "name_normalized": "b", "rate": 4.5, "votes": 30},
+    ])
+    service = ComparisonService(restaurants, _EvidenceOnlyRetriever())
+
+    result = service.compare("A", "B")
+
+    assert result["recommendation"]["status"] == "recommended"
+    assert result["recommendation"]["winner"] == {
+        "restaurant_id": "rb",
+        "name": "B",
+        "rate": 4.5,
+    }
+    assert result["recommendation"]["rating_gap"] == 0.4

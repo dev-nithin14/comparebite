@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from src.recommendations.ranker import rank_restaurants
 from src.recommendations.recommendation_service import RecommendationService
 
 
@@ -75,3 +76,59 @@ def test_missing_location_and_no_matches():
     # No matching restaurants
     none_res = service.recommend(location="Whitefield")
     assert none_res["count"] == 0
+
+
+def test_search_query_matches_restaurant_names_and_dataset_dishes():
+    restaurants, reviews = _build_test_data()
+    food_items = pd.DataFrame(
+        [
+            {
+                "restaurant_id": "r1",
+                "food_item_normalized": "masala dosa",
+            }
+        ]
+    )
+    service = RecommendationService(restaurants, reviews, food_items)
+
+    dish_results = service.recommend(location="Jayanagar", query="masala dosa")
+    name_results = service.recommend(location="Jayanagar", query="Mane Thindi")
+    rating_results = service.recommend(location="Jayanagar", min_rating=4.8)
+
+    assert [item["name"] for item in dish_results["recommendations"]] == ["Mane Thindi"]
+    assert [item["name"] for item in name_results["recommendations"]] == ["Mane Thindi"]
+    assert [item["name"] for item in rating_results["recommendations"]] == ["New Tiny Stall"]
+
+
+def test_openstreetmap_listings_are_marked_without_fabricated_rating_confidence():
+    listing = pd.DataFrame(
+        [
+            {
+                "restaurant_id": "osm_1",
+                "name": "Mysuru Cafe",
+                "location": "Sarasvatipuram",
+                "listed_in_city": "Mysuru",
+                "city_aliases": "Mysore; Mysuru",
+                "address": "Sarasvatipuram, Mysuru",
+                "cuisines": None,
+                "rest_type": "Fast Food",
+                "rate": None,
+                "votes": 0,
+                "approx_cost_for_two": None,
+                "data_source": "OpenStreetMap",
+                "source_url": "https://www.openstreetmap.org/node/1",
+            }
+        ]
+    )
+
+    result = rank_restaurants(listing)[0]
+
+    assert result["data_source"] == "OpenStreetMap"
+    assert result["source_url"].endswith("/node/1")
+    assert "no rating or review data supplied" in result["recommendation_reason"]
+    assert "Low review count" not in result["recommendation_reason"]
+
+    service = RecommendationService(listing, pd.DataFrame())
+    mysuru_fast_food = service.recommend(location="Mysore", meal_type="Fast Food")
+    assert [item["name"] for item in mysuru_fast_food["recommendations"]] == [
+        "Mysuru Cafe"
+    ]

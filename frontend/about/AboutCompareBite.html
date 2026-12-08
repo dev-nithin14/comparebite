@@ -170,6 +170,7 @@
             vertical-align: middle;
         }
     </style>
+    <link rel="stylesheet" href="../shared/site.css">
 </head>
 
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -232,8 +233,9 @@
                 <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">About
                     Elite19 – CompareBite</h1>
                 <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
-                    CompareBite is an evidence-first restaurant discovery and comparison assistant built on a Zomato
-                    restaurant dataset and a FastAPI-backed Retrieval-Augmented Generation (RAG) pipeline.
+                    CompareBite is an evidence-first discovery app with Bengaluru review data and community-mapped
+                    Mysuru listings. Its FastAPI-backed Retrieval-Augmented Generation (RAG) pipeline uses reviews
+                    only where the dataset provides them.
                 </p>
                 <p id="about-live-status" class="font-body text-body-md text-light-on-surface-variant">Loading dataset &amp; index status...</p>
             </header>
@@ -243,9 +245,9 @@
                     class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
                     <h2 class="font-headline text-title-lg text-light-on-surface">What CompareBite Does</h2>
                     <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-                        Instead of relying on opaque star averages alone, CompareBite helps diners discover restaurants
-                        by locality, inspect recurring strengths and drawbacks, compare two restaurants side by side,
-                        and see which dishes are most frequently mentioned in reviews.
+                        CompareBite helps diners discover restaurants by locality, inspect review-backed strengths and
+                        drawbacks, compare supported venues side by side, and see which dishes are most frequently
+                        mentioned in reviews. Mysuru entries are place listings, not review profiles.
                     </p>
                 </article>
 
@@ -265,9 +267,9 @@
                     <h2 class="font-headline text-title-lg text-light-on-surface">How Customer Reviews &amp; RAG Are
                         Used</h2>
                     <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-                        Written Zomato customer reviews are indexed so our RAG system retrieves relevant review passages
-                        for each topic. AI-generated summaries are always visually separated from verbatim customer
-                        quotations so you can verify every claim yourself.
+                        Written Bengaluru customer reviews are indexed so our RAG system retrieves relevant passages.
+                        Mysuru's OpenStreetMap entries have no rating or review records. AI-generated summaries are
+                        separated from verbatim customer quotations so you can verify the evidence.
                     </p>
                 </article>
 
@@ -276,9 +278,9 @@
                     <h2 class="font-headline text-title-lg text-light-on-surface">Why We Avoid Unsupported Claims</h2>
                     <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
                         CompareBite never fabricates ratings, review counts, sales-based &#34;best-seller&#34; tags, or
-                        exact distances when coordinates are missing. Hygiene or service complaints are framed strictly
-                        as customer-reported concerns, and restaurants with too few written reviews display a fairness
-                        warning.
+                        exact distances. Mysuru listing availability is not verified, and its listings have no
+                        ratings/reviews. Customer concerns are framed as reports, and thin review evidence gets a
+                        fairness warning.
                     </p>
                 </article>
             </div>
@@ -308,8 +310,7 @@
                 class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
                 <div class="flex flex-col gap-gutter-xs">
                     <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
-                    <p class="font-body text-body-md text-light-on-surface-variant">Powered by Zomato Restaurant Dataset
-                        &amp; AI-based RAG.</p>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Bengaluru review dataset plus listing-only Mysuru places. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline hover:text-light-primary">© OpenStreetMap contributors · ODbL 1.0</a>. Mysuru ratings/reviews and current availability are not verified.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-lg">
                     <a href="../discover-nearby/DiscoverNearby.html"
@@ -332,6 +333,7 @@
 
 
     <script src="../shared/api.js"></script>
+    <script src="../shared/assistant.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             CompareBite.apiGet('/api/health').then(function (data) {

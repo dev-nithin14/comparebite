@@ -14,11 +14,22 @@ class LocationMatcher:
         self.df = restaurants_df
 
     def list_available_locations(self) -> list[str]:
-        """Return sorted unique non-null localities in the dataset."""
-        if "location" not in self.df.columns:
-            return []
-        locs = self.df["location"].dropna().astype(str).unique().tolist()
-        return sorted(locs)
+        """Return unique dataset localities and recognized city aliases."""
+        locations: set[str] = set()
+        if "location" in self.df.columns:
+            locations.update(
+                value.strip()
+                for value in self.df["location"].dropna().astype(str)
+                if value.strip()
+            )
+        if "city_aliases" in self.df.columns:
+            for value in self.df["city_aliases"].dropna().astype(str):
+                locations.update(
+                    alias.strip()
+                    for alias in value.split(";")
+                    if alias.strip()
+                )
+        return sorted(locations)
 
     def match_by_locality(self, query_location: str | None) -> pd.DataFrame:
         """Filter restaurants matching query_location across location, listed_in_city, or address."""
@@ -27,9 +38,21 @@ class LocationMatcher:
             return self.df.iloc[0:0].copy()
 
         def _filter_term(term: str) -> pd.DataFrame:
-            q = term.lower()
+            q = term.strip().lower()
             mask = pd.Series(False, index=self.df.index)
-            for col in ["location", "listed_in_city", "address"]:
+            if q in {"mysore", "mysuru"}:
+                if "listed_in_city" in self.df.columns:
+                    city_names = self.df["listed_in_city"].fillna("").astype(str).str.strip().str.lower()
+                    mask = mask | city_names.isin({"mysore", "mysuru"})
+                if "city_aliases" in self.df.columns:
+                    aliases = self.df["city_aliases"].fillna("").astype(str)
+                    mask = mask | aliases.str.lower().str.contains(
+                        r"(?:^|;)\s*(?:mysore|mysuru)\s*(?:;|$)",
+                        regex=True,
+                    )
+                return self.df[mask].copy()
+
+            for col in ["location", "listed_in_city", "address", "city_aliases"]:
                 if col in self.df.columns:
                     mask = mask | self.df[col].fillna("").astype(str).str.lower().str.contains(q, regex=False)
             return self.df[mask].copy()

@@ -18,7 +18,7 @@ def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
     health = client.get("/api/health")
     assert health.status_code == 200
     h = health.json()
-    assert h["restaurants_count"] == 12137
+    assert h["restaurants_count"] == 12197
     assert h["reviews_count"] == 30670
     assert h["food_items_count"] == 23525
 

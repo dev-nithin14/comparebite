@@ -18,10 +18,13 @@ def compute_recommendation_score(
     """Compute a transparent, confidence-adjusted score and explanation reasons."""
     reasons: list[str] = []
     score = 0.0
+    source = row.get("data_source")
+    listings_only = isinstance(source, str) and source == "OpenStreetMap"
 
     # 1. Rating + review-count confidence (prevents 1-review 5.0 from beating 4.5 with 200 reviews)
     rate = row.get("rate")
-    votes = int(row.get("votes") or 0)
+    votes_value = row.get("votes")
+    votes = int(votes_value) if pd.notna(votes_value) else 0
     effective_count = max(review_count, min(votes, 20))
     confidence = math.log1p(effective_count) / math.log1p(25)  # 0.0 to ~1.0+
     confidence = min(1.0, confidence)
@@ -30,6 +33,8 @@ def compute_recommendation_score(
         rating_component = float(rate) * (0.4 + 0.6 * confidence)
         score += rating_component
         reasons.append(f"Rating {float(rate):.1f}/5 ({votes} votes, {review_count} reviews)")
+    elif listings_only:
+        reasons.append("OpenStreetMap listing only; no rating or review data supplied")
     else:
         reasons.append("Unrated in dataset")
 
@@ -52,7 +57,7 @@ def compute_recommendation_score(
         score += 0.5
         reasons.append(f"Within budget (₹{int(float(cost))} for two)")
 
-    if review_count < 3:
+    if review_count < 3 and not listings_only:
         reasons.append("Low review count (limited written evidence)")
 
     return round(score, 4), reasons
@@ -76,6 +81,8 @@ def rank_restaurants(
     for _, row in df.iterrows():
         rid = str(row["restaurant_id"])
         rcount = counts.get(rid, 0)
+        votes_value = row.get("votes")
+        votes = int(votes_value) if pd.notna(votes_value) else 0
         score, reasons = compute_recommendation_score(
             row=row,
             review_count=rcount,
@@ -91,17 +98,19 @@ def rank_restaurants(
                 "cuisines": row.get("cuisines"),
                 "rest_type": row.get("rest_type"),
                 "rate": None if pd.isna(row.get("rate")) else float(row.get("rate")),
-                "votes": int(row.get("votes") or 0),
+                "votes": None if pd.isna(votes_value) else votes,
                 "review_count": rcount,
                 "approx_cost_for_two": (
                     None
                     if pd.isna(row.get("approx_cost_for_two"))
                     else float(row.get("approx_cost_for_two"))
                 ),
+                "data_source": row.get("data_source"),
+                "source_url": row.get("source_url"),
                 "score": score,
                 "recommendation_reason": "; ".join(reasons),
             }
         )
 
-    scored_rows.sort(key=lambda x: (x["score"], x["votes"]), reverse=True)
+    scored_rows.sort(key=lambda x: (x["score"], x["votes"] or 0), reverse=True)
     return scored_rows[:top_n]

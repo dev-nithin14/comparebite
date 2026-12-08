@@ -2,9 +2,9 @@
 
 ## 1. Project Overview
 
-**CompareBite** is an AI-powered, Retrieval-Augmented Generation (RAG) restaurant recommendation and comparison assistant built on a fixed Zomato dataset. It helps users discover restaurants by location, compare two restaurants side-by-side across key dining dimensions using real customer reviews, analyze restaurant drawbacks, and explore top-rated food items via a food-item leaderboard.
+**CompareBite** is an AI-powered, Retrieval-Augmented Generation (RAG) restaurant discovery and comparison assistant. Bengaluru review-backed features use a fixed Zomato-derived dataset; the catalog also includes a small Mysuru OpenStreetMap listing supplement. The app helps users discover restaurants by location, compare supported venues using available customer reviews, analyze review-backed drawbacks, and explore food-item mentions.
 
-All insights, comparisons, and recommendations are grounded strictly in the supplied Zomato dataset—never on invented facts, external APIs, or the LLM's general knowledge.
+Review-backed insights and recommendations use only supplied dataset evidence. Mysuru OpenStreetMap records are clearly identified as place listings without ratings or reviews; their current availability is unverified. The LLM does not provide missing restaurant facts.
 
 ---
 
@@ -137,7 +137,7 @@ CompareBite solves this by:
 
 ## 10. Project Limitations
 
-- **Static Dataset:** Insights are limited to the 51,717 records in the supplied Zomato dataset; real-time prices, closures, or new reviews are not available.
+- **Static Datasets:** Review insights are limited to the supplied Zomato-derived dataset. Mysuru venue listings are a small OpenStreetMap snapshot. Real-time prices, closures, availability, and new reviews are not available.
 - **No Dimension-Specific Ratings:** Food, service, ambience, and value scores are inferred from text reviews rather than dedicated numerical fields.
 - **Missing or Sparse Data:** Some restaurants have missing ratings, costs, or very few written reviews (`reviews_list`), which limits comparison depth.
 - **Votes vs. Reviews:** `votes` reflects total user votes, not the number of written reviews in `reviews_list`.

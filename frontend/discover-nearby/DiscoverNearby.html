@@ -170,6 +170,7 @@
             vertical-align: middle;
         }
     </style>
+    <link rel="stylesheet" href="../shared/site.css">
 </head>
 
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
@@ -343,6 +344,7 @@
                                 <option value="Cafe">Cafe</option>
                                 <option value="Bakery">Bakery</option>
                                 <option value="Dessert Parlor">Dessert Parlor</option>
+                                <option value="Fast Food">Fast Food</option>
                             </select>
                         </label>
 
@@ -431,8 +433,7 @@
                         <h3 class="font-headline text-headline-md text-light-on-surface">No matching restaurants found
                         </h3>
                         <p class="font-body text-body-md text-light-on-surface-variant max-w-md">
-                            No restaurants in the Zomato dataset matched your current cuisine and rating filters in
-                            Indiranagar.
+                            No restaurants in the available city listings matched your current filters in Indiranagar.
                         </p>
                         <button type="button" id="clear-filters-btn"
                             class="rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary">Clear
@@ -466,7 +467,7 @@
                 class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
                 <div class="flex flex-col gap-gutter-xs">
                     <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
-                    <p class="font-body text-body-md text-light-on-surface-variant">Uses restaurant and review records from the Zomato dataset; review retrieval methods are identified in the results.</p>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Bengaluru uses a Zomato-derived review dataset. Mysuru entries are listing-only; ratings/reviews are unavailable and current availability is unverified. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline hover:text-light-primary">© OpenStreetMap contributors · ODbL 1.0</a>.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-lg">
                     <a href="../discover-nearby/DiscoverNearby.html"
@@ -488,6 +489,7 @@
     </div>
 
     <script src="../shared/api.js"></script>
+    <script src="../shared/assistant.js"></script>
     <script>
         var selectedDietary = '';
         var debounceTimer = null;
@@ -558,15 +560,26 @@
             container.innerHTML = items.map(function (r) {
                 var inCompare = CompareBite.isInCompare(r.restaurant_id);
                 var rateText = CompareBite.formatRating(r.rate);
+                var sourceNote = r.data_source === 'OpenStreetMap'
+                    ? '<p class="cb-assistant-source-note">Community-mapped listing only · no rating or review data · current availability unverified.</p>'
+                        + (r.source_url
+                            ? '<a class="cb-assistant-source-link" href="' + CompareBite.escapeHtml(r.source_url) + '" target="_blank" rel="noopener noreferrer">OpenStreetMap record</a>'
+                            : '')
+                    : '';
                 var badgeClass = r.rate !== null && r.rate !== undefined
                     ? 'bg-light-secondary-container text-light-on-secondary-container'
                     : 'bg-light-surface-container-high text-light-on-surface';
-                return '<article class="h-full rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-sm overflow-hidden flex flex-col justify-between">'
+                return '<article class="cb-restaurant-card h-full rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-sm overflow-hidden flex flex-col justify-between">'
+                    + '<div class="cb-food-photo">'
+                    + '  <img src="' + CompareBite.getFoodImage((r.name || '') + ' ' + (r.cuisines || '')) + '" alt="Representative cuisine photo for ' + CompareBite.escapeHtml(r.cuisines || r.name) + '" loading="lazy" decoding="async">'
+                    + '  <span class="cb-photo-caption">Cuisine inspiration</span>'
+                    + '</div>'
                     + '<div class="p-gutter-lg flex flex-col gap-gutter-sm">'
                     + '  <div class="flex items-start justify-between gap-gutter-sm">'
                     + '    <div>'
                     + '      <h3 class="font-headline text-title-lg text-light-on-surface">' + CompareBite.escapeHtml(r.name) + '</h3>'
                     + '      <p class="font-body text-body-md text-light-on-surface-variant">' + CompareBite.escapeHtml(r.cuisines || 'Cuisine not listed') + ' • ' + CompareBite.escapeHtml(r.location || 'Area not listed') + '</p>'
+                    + sourceNote
                     + '    </div>'
                     + '    <span class="inline-flex shrink-0 items-center gap-gutter-xs rounded-full px-gutter-md py-gutter-xs font-label text-label-md tabular-nums ' + badgeClass + '">'
                     + (r.rate !== null && r.rate !== undefined ? '<span class="material-symbols-outlined text-label-lg" aria-hidden="true">star</span>' : '')
@@ -670,12 +683,74 @@
             fetchDiscoverResults();
         }
 
+        function setSelectFromQuery(selectId, paramName) {
+            var value = CompareBite.getQueryParam(paramName);
+            if (!value) return;
+            var select = document.getElementById(selectId);
+            var matchingOption = Array.from(select.options).find(function (option) {
+                return option.value.toLowerCase() === value.toLowerCase();
+            });
+            if (matchingOption) {
+                select.value = matchingOption.value;
+                return;
+            }
+            var customOption = document.createElement('option');
+            customOption.value = value;
+            customOption.textContent = value;
+            select.appendChild(customOption);
+            select.value = value;
+        }
+
+        function setBudgetFromQuery() {
+            var minParam = CompareBite.getQueryParam('min_budget');
+            var maxParam = CompareBite.getQueryParam('max_budget');
+            if (minParam === null && maxParam === null) return;
+            var min = minParam === null ? 0 : Number(minParam);
+            var max = maxParam === null ? 99999 : Number(maxParam);
+            if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min) return;
+            var select = document.getElementById('discover-budget');
+            var value = String(min) + '-' + String(max);
+            var matchingOption = Array.from(select.options).find(function (option) {
+                return option.value === value;
+            });
+            if (!matchingOption) {
+                var customOption = document.createElement('option');
+                customOption.value = value;
+                customOption.textContent = min > 0
+                    ? '₹' + Math.round(min) + ' – ₹' + Math.round(max) + ' (suggested)'
+                    : 'Up to ₹' + Math.round(max) + ' (suggested)';
+                select.appendChild(customOption);
+            }
+            select.value = value;
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             var qParam = CompareBite.getQueryParam('q');
             var locParam = CompareBite.getQueryParam('location');
             if (qParam) document.getElementById('discover-search').value = qParam;
             if (locParam !== null) document.getElementById('discover-location').value = locParam;
             else document.getElementById('discover-location').value = CompareBite.getStoredLocality();
+            setSelectFromQuery('discover-cuisine', 'cuisine');
+            setSelectFromQuery('discover-food-item', 'food_item');
+            setSelectFromQuery('discover-meal', 'meal_type');
+            setBudgetFromQuery();
+
+            var dietaryParam = CompareBite.getQueryParam('dietary_preference');
+            if (dietaryParam === 'vegetarian' || dietaryParam === 'non-vegetarian') {
+                selectedDietary = dietaryParam;
+                document.querySelectorAll('#dietary-buttons button').forEach(function (button) {
+                    var active = button.getAttribute('data-dietary') === selectedDietary;
+                    button.className = active
+                        ? 'rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary'
+                        : 'rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface';
+                });
+            }
+
+            var ratingParam = CompareBite.getQueryParam('min_rating');
+            if (ratingParam === '3.5' || ratingParam === '4.0') {
+                var ratingInput = document.querySelector('input[name="rating"][value="' + ratingParam + '"]');
+                if (ratingInput) ratingInput.checked = true;
+            }
 
             updateCompareTrayUI();
 

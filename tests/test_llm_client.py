@@ -43,3 +43,22 @@ def test_llm_client_mocked_success():
     client = GroqLLMClient(client=fake_groq)
     assert client.is_available
     assert client.generate("Compare A and B") == "Balanced comparison result."
+
+
+def test_llm_client_json_mode_requests_structured_output():
+    captured = {}
+    fake_response = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content='{"intent":"system_help"}'))]
+    )
+
+    def create(**kwargs):
+        captured.update(kwargs)
+        return fake_response
+
+    fake_groq = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=create))
+    )
+    client = GroqLLMClient(client=fake_groq)
+
+    assert client.generate_json("plan this", "system rules") == '{"intent":"system_help"}'
+    assert captured["response_format"] == {"type": "json_object"}

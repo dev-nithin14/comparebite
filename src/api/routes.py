@@ -5,19 +5,25 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
+from threading import Lock
 from typing import TYPE_CHECKING, Any, Optional
 
 import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from src.api.schemas import CompareRequest, DiscoverResponse, HealthResponse
+from src.api.schemas import AssistantRequest, CompareRequest, DiscoverResponse, HealthResponse
+from src.assistant.concierge import (
+    AssistantInputError,
+    AssistantPlanError,
+    respond_to_concierge,
+)
 from src.comparison.comparison_service import ComparisonService
 from src.comparison.drawback_analyzer import DrawbackAnalyzer
 from src.comparison.review_evidence import format_evidence_snippet, parse_numeric_rating
 from src.guardrails.location_privacy import sanitize_location_input
 from src.guardrails.validation import detect_prompt_injection, sanitize_untrusted_text
 from src.leaderboard.leaderboard_service import LeaderboardService
-from src.llm.client import GroqLLMClient
+from src.llm.client import GroqLLMClient, LLMClientError
 from src.location.location_service import DISTANCE_UNAVAILABLE_NOTE, LocationService
 from src.rag.retriever import ReviewRetriever
 from src.recommendations.preference_filter import filter_by_preferences
@@ -31,6 +37,52 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["CompareBite"])
 
 PROCESSED_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"
+SUPPLEMENTAL_RESTAURANTS_PATH = (
+    PROCESSED_DIR.parent / "supplemental" / "mysuru_openstreetmap.csv"
+)
+ZOMATO_DATASET_URL = "https://huggingface.co/datasets/ManikaSaini/zomato-restaurant-recommendation"
+
+
+def _load_restaurant_catalog() -> pd.DataFrame:
+    """Load the Bengaluru review dataset with sourced, listing-only Mysuru places."""
+    restaurants = pd.read_parquet(PROCESSED_DIR / "restaurants.parquet").copy()
+    restaurants["data_source"] = "Zomato-derived review dataset"
+    restaurants["source_url"] = ZOMATO_DATASET_URL
+    if "city_aliases" not in restaurants.columns:
+        restaurants["city_aliases"] = pd.NA
+
+    supplemental = pd.read_csv(SUPPLEMENTAL_RESTAURANTS_PATH)
+    required_columns = {
+        "restaurant_id",
+        "name",
+        "location",
+        "listed_in_city",
+        "address",
+        "rest_type",
+        "city_aliases",
+        "data_source",
+        "source_url",
+    }
+    missing_columns = required_columns.difference(supplemental.columns)
+    if missing_columns:
+        raise ValueError(
+            "The Mysuru listing catalog is missing required columns: "
+            + ", ".join(sorted(missing_columns))
+        )
+    if supplemental["restaurant_id"].duplicated().any():
+        raise ValueError("The Mysuru listing catalog contains duplicate restaurant IDs.")
+
+    for column in supplemental.columns:
+        if column not in restaurants.columns:
+            restaurants[column] = pd.NA
+    for column in restaurants.columns:
+        if column not in supplemental.columns:
+            supplemental[column] = pd.NA
+
+    return pd.concat(
+        [restaurants, supplemental[restaurants.columns]],
+        ignore_index=True,
+    )
 
 
 def _create_review_vector_store() -> ReviewVectorStore:
@@ -53,7 +105,7 @@ class AppContext:
         self.restaurants_df = (
             restaurants_df
             if restaurants_df is not None
-            else pd.read_parquet(PROCESSED_DIR / "restaurants.parquet")
+            else _load_restaurant_catalog()
         )
         self.reviews_df = (
             reviews_df
@@ -99,23 +151,28 @@ class AppContext:
 
 
 _APP_CONTEXT: Optional[AppContext] = None
+_CONTEXT_LOCK = Lock()
 
 
 def get_context() -> AppContext:
     """Dependency returning the initialized AppContext singleton."""
     global _APP_CONTEXT
     if _APP_CONTEXT is None:
-        _APP_CONTEXT = AppContext()
+        with _CONTEXT_LOCK:
+            if _APP_CONTEXT is None:
+                _APP_CONTEXT = AppContext()
     return _APP_CONTEXT
 
 
 def set_context(ctx: AppContext | None) -> None:
     """Override AppContext (used in tests)."""
     global _APP_CONTEXT
-    _APP_CONTEXT = ctx
+    with _CONTEXT_LOCK:
+        _APP_CONTEXT = ctx
 
 
 def _row_to_metadata(row: pd.Series, review_count: int = 0) -> dict[str, Any]:
+    votes = row.get("votes")
     return {
         "restaurant_id": str(row["restaurant_id"]),
         "name": row.get("name"),
@@ -125,13 +182,15 @@ def _row_to_metadata(row: pd.Series, review_count: int = 0) -> dict[str, Any]:
         "cuisines": None if pd.isna(row.get("cuisines")) else row.get("cuisines"),
         "rest_type": None if pd.isna(row.get("rest_type")) else row.get("rest_type"),
         "rate": None if pd.isna(row.get("rate")) else float(row.get("rate")),
-        "votes": int(row.get("votes") or 0),
+        "votes": None if pd.isna(votes) else int(votes),
         "review_count": review_count,
         "approx_cost_for_two": (
             None if pd.isna(row.get("approx_cost_for_two")) else float(row.get("approx_cost_for_two"))
         ),
         "online_order": None if pd.isna(row.get("online_order")) else row.get("online_order"),
         "book_table": None if pd.isna(row.get("book_table")) else row.get("book_table"),
+        "data_source": row.get("data_source") if isinstance(row.get("data_source"), str) else None,
+        "source_url": row.get("source_url") if isinstance(row.get("source_url"), str) else None,
     }
 
 
@@ -184,6 +243,34 @@ def health(ctx: AppContext = Depends(get_context)) -> HealthResponse:
         vector_db_available=vdb_ok,
         llm_available=ctx.llm_client.is_available,
     )
+
+
+@router.post("/assistant")
+def ask_concierge(
+    req: AssistantRequest,
+    ctx: AppContext = Depends(get_context),
+) -> dict[str, Any]:
+    """Answer app questions or prepare a user-confirmed restaurant action."""
+    if not ctx.llm_client.is_available:
+        raise HTTPException(
+            status_code=503,
+            detail="AI concierge is unavailable. Configure GROQ_API_KEY in the server environment.",
+        )
+
+    history = [{"role": turn.role, "content": turn.content} for turn in req.history]
+    try:
+        return respond_to_concierge(req.message, history, ctx)
+    except AssistantInputError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except AssistantPlanError as exc:
+        logger.warning("Concierge returned an invalid plan: %s", exc)
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except LLMClientError as exc:
+        logger.warning("Concierge provider request failed: %s", exc)
+        raise HTTPException(
+            status_code=502,
+            detail="The AI concierge could not complete that request. Please try again.",
+        ) from exc
 
 
 @router.get("/locations")
