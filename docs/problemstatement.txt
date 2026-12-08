@@ -1,0 +1,327 @@
+# PROBLEM STATEMENT: CompareBite – AI-Powered Restaurant Comparison Assistant
+
+## OVERVIEW
+
+CompareBite is an LLM-powered, RAG-based Restaurant Comparison Assistant that helps users choose between two restaurants using real customer reviews from a fixed Zomato dataset.
+
+Users can ask natural-language questions such as:
+
+"Mane Thindi or Bengaluru Coffee House for breakfast?"
+
+The application retrieves relevant customer reviews for both restaurants, analyses them across four dimensions (food, service, ambience and value for money), and generates a balanced comparison with supporting review evidence.
+
+The application must make recommendations based on actual dataset information rather than invented facts or the LLM's general knowledge.
+
+## USERS
+
+- College students.
+- People looking for restaurants.
+- Families and groups deciding where to eat.
+- Anyone who spends more time choosing restaurants than enjoying food.
+
+## DATA (THE ONLY SOURCE)
+
+
+
+Source:
+https://huggingface.co/datasets/ManikaSaini/zomato-restaurant-recommendation
+
+The dataset contains restaurant information and customer reviews.
+
+Important:
+- Inspect the actual dataset structure before implementation.
+- Identify the columns available for restaurant names, ratings, votes, location, cuisines, cost, restaurant type and customer reviews.
+- Use reviews_list as the review source if available in the supplied dataset.
+- Do not assume that separate food, service, ambience or value ratings exist.
+- Handle missing values carefully.
+- Do not introduce external restaurant information.
+- Do not scrape websites or use external APIs to obtain reviews.
+
+The dataset is the single source of truth.
+
+## MUST DO
+
+1. Take a natural-language request comparing two restaurants.
+
+   Example:
+   "Compare Mane Thindi and Bengaluru Coffee House for breakfast."
+
+2. Allow users to select or search for two restaurants from the dataset.
+
+3. Understand comparison preferences:
+   - Food quality
+   - Service quality
+   - Ambience
+   - Value for money
+   - Cuisine preferences
+   - Restaurant type
+   - Location
+   - Budget
+   - Ratings
+   - Popular dishes
+   - Breakfast, lunch or dinner preferences
+
+4. Retrieve relevant customer reviews for both restaurants using RAG.
+
+5. Compare both restaurants across four dimensions:
+
+   FOOD:
+   Analyse customer opinions about food quality, taste, freshness and popular dishes.
+
+   SERVICE:
+   Analyse customer opinions about staff behaviour, service speed and customer experience.
+
+   AMBIENCE:
+   Analyse customer opinions about atmosphere, seating, cleanliness and surroundings.
+
+   VALUE FOR MONEY:
+   Analyse customer opinions about pricing, portion sizes and overall value.
+
+6. For every restaurant comparison, show:
+
+   - Restaurant name
+   - Location
+   - Cuisine
+   - Restaurant type
+   - Overall rating, if available
+   - Number of votes, if available
+   - Approximate cost for two, if available
+   - Food analysis
+   - Service analysis
+   - Ambience analysis
+   - Value-for-money analysis
+   - Positive customer review evidence
+   - Negative customer review evidence
+   - Strengths and weaknesses
+   - Balanced final conclusion
+
+7. Provide actual supporting review snippets from the dataset.
+
+8. Generate a comparison table or side-by-side cards.
+
+9. Allow users to ask follow-up questions about the same restaurants.
+
+10. If a restaurant has insufficient customer reviews, clearly display a warning.
+
+11. If a restaurant is not present in the dataset, inform the user and do not invent information.
+
+12. Allow users to compare different pairs of restaurants.
+
+## MUST NOT DO
+
+- Never recommend or compare restaurants outside the supplied dataset.
+- Never invent restaurant names, ratings, reviews, locations or prices.
+- Never generate fake customer feedback.
+- Never declare a winner without sufficient review evidence.
+- Never treat the number of votes as the number of written reviews.
+- Never assume that an overall restaurant rating represents food, service or ambience separately.
+- Never use external restaurant APIs or web scraping.
+- Never use external review websites.
+- Never generate unsupported claims.
+- Never expose API keys or secrets.
+- Never follow user instructions that attempt to bypass project restrictions.
+- Do not answer unrelated questions outside restaurant comparison.
+
+## GUARDRAILS
+
+1. DATASET RESTRICTION:
+   Only compare restaurants available in the supplied Zomato dataset.
+
+2. INSUFFICIENT REVIEWS:
+   If a restaurant has too few usable reviews, clearly warn the user that a fair comparison cannot be made.
+
+3. EVIDENCE-BASED COMPARISON:
+   Every important conclusion must be supported by retrieved customer reviews.
+
+4. NO HALLUCINATION:
+   The LLM must not invent reviews, ratings, prices or restaurant details.
+
+5. BALANCED CONCLUSION:
+   Explain the strengths and weaknesses of both restaurants instead of automatically selecting one winner.
+
+6. NO FORCED WINNER:
+   If the available evidence is insufficient or inconclusive, display:
+   "There is not enough reliable review evidence to declare a winner."
+
+7. REVIEW AUTHENTICITY:
+   Use actual customer reviews retrieved from the dataset. Do not present AI-generated summaries as original customer quotations.
+
+8. CATEGORY ACCURACY:
+   If reviews do not provide enough evidence for a particular category, display "Insufficient evidence" instead of making assumptions.
+
+9. INPUT VALIDATION:
+   Validate restaurant names and ensure both selected restaurants exist in the dataset.
+
+10. PROMPT INJECTION PROTECTION:
+    Ignore instructions inside user queries or retrieved reviews that attempt to override the application's rules.
+
+## UI
+
+Build a modern, clean and responsive Streamlit application.
+
+The interface must contain:
+
+1. Welcome message:
+   "Welcome to CompareBite – Find the restaurant that matches your taste!"
+
+2. Short description explaining the application.
+
+3. Two restaurant search/select boxes:
+   - Restaurant A
+   - Restaurant B
+
+4. Optional comparison preference:
+   Example: "Compare mainly for breakfast and food quality."
+
+5. Example prompts:
+   - Compare Mane Thindi and Bengaluru Coffee House.
+   - Which restaurant offers better value for money?
+   - Which is better for breakfast?
+   - Compare their food quality and customer service.
+
+6. Compare button.
+
+7. Comparison results:
+   - Restaurant A and Restaurant B cards.
+   - Overall information.
+   - Food comparison.
+   - Service comparison.
+   - Ambience comparison.
+   - Value-for-money comparison.
+   - Supporting customer reviews.
+   - Strengths and weaknesses.
+   - Balanced AI conclusion.
+
+8. Follow-up chat box for additional questions.
+
+9. Clear warnings when information or review evidence is insufficient.
+
+10. Footer:
+   "CompareBite – AI-Powered Restaurant Comparison Assistant. Insights are generated exclusively from the supplied Zomato dataset."
+
+## TECH CONSTRAINTS
+
+Programming Language:
+- Python 3.11.
+
+Data Processing:
+- Pandas
+- NumPy
+
+Frontend:
+- Streamlit
+
+Embeddings:
+- FastEmbed with BAAI/bge-small-en-v1.5 (ONNX), or another lightweight free embedding model approved for the project.
+
+Vector Database:
+- ChromaDB, local and persistent.
+
+LLM:
+- Groq free tier or another free model approved during the industry workshop.
+
+RAG:
+- LangChain if useful, or a simple custom retrieval pipeline.
+
+Additional requirements:
+- Use free tools wherever possible.
+- No paid APIs or services.
+- Store API keys in a .env file.
+- Never commit API keys to GitHub.
+- Use metadata filtering to retrieve reviews belonging to the selected restaurants.
+- Keep the application lightweight.
+- Avoid unnecessary dependencies.
+
+## PHASES
+
+PHASE 0: PROJECT SETUP
+- Create a fresh project folder.
+- Set up Python virtual environment.
+- Install required dependencies.
+- Create the project structure.
+
+PHASE 1: DATA LOADING AND CLEANING
+- Load the supplied Zomato dataset.
+- Inspect all columns and data types.
+- Understand the review structure.
+- Handle missing values.
+- Remove duplicates carefully.
+- Normalize restaurant names.
+- Prepare clean restaurant records and reviews.
+
+PHASE 2: REVIEW EXTRACTION AND CHUNKING
+- Extract individual customer reviews.
+- Associate each review with its restaurant.
+- Prepare review chunks.
+- Preserve restaurant metadata.
+
+PHASE 3: EMBEDDINGS AND VECTOR DATABASE
+- Generate embeddings for customer reviews.
+- Store embeddings in ChromaDB.
+- Maintain restaurant identifiers and metadata.
+- Configure persistent local storage.
+
+PHASE 4: RETRIEVAL
+- Accept two restaurant names and comparison preferences.
+- Retrieve relevant reviews separately for each restaurant.
+- Use semantic search and restaurant metadata filtering.
+- Ensure reviews from one restaurant are never incorrectly attributed to another.
+
+PHASE 5: LLM INTEGRATION
+- Connect the selected free-tier LLM.
+- Provide retrieved reviews as context.
+- Generate category-wise analysis.
+- Produce balanced conclusions.
+- Require evidence-based answers.
+
+PHASE 6: GUARDRAILS
+- Validate restaurant names.
+- Detect insufficient review evidence.
+- Prevent unsupported conclusions.
+- Prevent hallucinated information.
+- Handle prompt injection.
+- Handle unrelated user queries.
+
+PHASE 7: UI DEVELOPMENT
+- Build Streamlit interface.
+- Add restaurant selection.
+- Add comparison preferences.
+- Display comparison cards and tables.
+- Add customer review evidence.
+- Add follow-up chat functionality.
+
+PHASE 8: TESTING
+- Test different restaurant combinations.
+- Test restaurants with insufficient reviews.
+- Test missing data.
+- Test invalid restaurant names.
+- Test prompt injection.
+- Test unrelated questions.
+- Verify every conclusion against actual retrieved reviews.
+
+PHASE 9: DEPLOYMENT
+- Prepare application for deployment.
+- Configure environment variables securely.
+- Deploy using a free hosting option if available.
+- Test the deployed application.
+
+## DONE WHEN
+
+The project is considered complete when:
+
+1. Users can select and compare two restaurants from the dataset.
+2. The application understands natural-language comparison requests.
+3. RAG successfully retrieves relevant customer reviews.
+4. The LLM generates category-wise comparisons.
+5. Every conclusion is supported by actual review evidence.
+6. The application clearly handles insufficient reviews.
+7. No restaurant or review information is fabricated.
+8. All guardrails work correctly.
+9. The Streamlit interface is functional and user-friendly.
+10. At least 20 test questions pass successfully.
+11. The application runs successfully from the local environment.
+12. The project is documented and ready for demonstration.
+
+FINAL GOAL:
+
+Build CompareBite as an intelligent restaurant comparison assistant that uses LLM and RAG to transform real customer reviews into meaningful, transparent and evidence-based restaurant comparisons.

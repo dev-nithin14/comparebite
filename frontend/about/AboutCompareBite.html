@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About — Elite19 – CompareBite</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'warning': '#9A5B00',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF0D5',
+                        'on-warning-container': '#5C3400',
+                        'light-primary': '#AB2E07',
+                        'light-on-primary': '#FFFFFF',
+                        'light-primary-container': '#CE4621',
+                        'light-on-primary-container': '#FFFBFF',
+                        'light-secondary': '#2C694E',
+                        'light-on-secondary': '#FFFFFF',
+                        'light-secondary-container': '#AEEECB',
+                        'light-on-secondary-container': '#164A33',
+                        'light-tertiary': '#006191',
+                        'light-on-tertiary': '#FFFFFF',
+                        'light-tertiary-container': '#007BB6',
+                        'light-on-tertiary-container': '#FCFCFF',
+                        'light-error': '#BA1A1A',
+                        'light-on-error': '#FFFFFF',
+                        'light-error-container': '#FFDAD6',
+                        'light-on-error-container': '#93000A',
+                        'light-background': '#FFF8F6',
+                        'light-on-background': '#261815',
+                        'light-surface': '#FFF8F6',
+                        'light-surface-dim': '#EED5CE',
+                        'light-surface-bright': '#FFF8F6',
+                        'light-surface-container-lowest': '#FFFFFF',
+                        'light-surface-container-low': '#FFF1ED',
+                        'light-surface-container': '#FFE9E4',
+                        'light-surface-container-high': '#FDE3DC',
+                        'light-surface-container-highest': '#F7DDD7',
+                        'light-on-surface': '#261815',
+                        'light-surface-variant': '#FFDBD2',
+                        'light-on-surface-variant': '#59413B',
+                        'light-outline': '#8D7169',
+                        'light-outline-variant': '#E1BFB6',
+                        'light-inverse-surface': '#3C2D29',
+                        'light-inverse-on-surface': '#FFEDE9',
+                        'light-inverse-primary': '#FFB5A1',
+                        'light-shadow': '#000000',
+                        'light-scrim': '#000000',
+                        'dark-primary': '#FFB5A1',
+                        'dark-on-primary': '#611300',
+                        'dark-primary-container': '#F4613A',
+                        'dark-on-primary-container': '#2A0400',
+                        'dark-secondary': '#95D4B3',
+                        'dark-on-secondary': '#003824',
+                        'dark-secondary-container': '#12533A',
+                        'dark-on-secondary-container': '#87C6A5',
+                        'dark-tertiary': '#8FCDFF',
+                        'dark-on-tertiary': '#00344F',
+                        'dark-tertiary-container': '#3198D7',
+                        'dark-on-tertiary-container': '#001422',
+                        'dark-error': '#FFB4AB',
+                        'dark-on-error': '#690005',
+                        'dark-error-container': '#93000A',
+                        'dark-on-error-container': '#FFDAD6',
+                        'dark-background': '#1D100D',
+                        'dark-on-background': '#F7DDD7',
+                        'dark-surface': '#1D100D',
+                        'dark-surface-dim': '#1D100D',
+                        'dark-surface-bright': '#463531',
+                        'dark-surface-container-lowest': '#170B08',
+                        'dark-surface-container-low': '#261815',
+                        'dark-surface-container': '#2A1C19',
+                        'dark-surface-container-high': '#352623',
+                        'dark-surface-container-highest': '#41312D',
+                        'dark-on-surface': '#F7DDD7',
+                        'dark-surface-variant': '#59413B',
+                        'dark-on-surface-variant': '#E1BFB6',
+                        'dark-outline': '#A98A82',
+                        'dark-outline-variant': '#59413B',
+                        'dark-inverse-surface': '#F7DDD7',
+                        'dark-inverse-on-surface': '#3C2D29',
+                        'dark-inverse-primary': '#AF300A',
+                        'dark-shadow': '#000000',
+                        'dark-scrim': '#000000',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+                        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Shared Navigation Shell -->
+        <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+            <div
+                class="mx-auto flex max-w-7xl items-center justify-between gap-gutter-md px-gutter-md py-gutter-md md:px-gutter-lg">
+                <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm shrink-0">
+                    <span
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
+                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">restaurant</span>
+                    </span>
+                    <span data-design-text-token="title-md"
+                        class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                </a>
+
+                <nav aria-label="Main Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+                    <a href="../home/HomePage.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Home</a>
+                    <a href="../discover-nearby/DiscoverNearby.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Compare
+                        Restaurants</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Food
+                        Leaderboard</a>
+                    <a href="../about/AboutCompareBite.html" aria-current="page"
+                        class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-gutter-xs">About</a>
+                </nav>
+
+                <div class="flex items-center gap-gutter-sm">
+                    <div
+                        class="hidden sm:flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs">
+                        <span class="material-symbols-outlined text-title-md text-light-primary"
+                            aria-hidden="true">location_on</span>
+                        <span id="header-locality" data-design-text-token="label-md"
+                            class="font-label text-label-md text-light-on-surface">Indiranagar</span>
+                    </div>
+                    <button type="button" onclick="window.location.href='../discover-nearby/DiscoverNearby.html'"
+                        class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs text-light-primary hover:bg-light-surface-container-low">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md hidden md:inline">Detect
+                            Location</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main
+            class="flex-1 mx-auto w-full max-w-5xl px-gutter-md py-section md:px-gutter-lg flex flex-col gap-gutter-xl">
+            <header class="flex flex-col gap-gutter-sm">
+                <span
+                    class="inline-flex w-fit items-center gap-gutter-xs rounded-full bg-light-secondary-container px-gutter-md py-gutter-xs font-label text-label-md text-light-on-secondary-container">
+                    Project Overview &amp; Methodology
+                </span>
+                <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">About
+                    Elite19 – CompareBite</h1>
+                <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+                    CompareBite is an evidence-first restaurant discovery and comparison assistant built on a Zomato
+                    restaurant dataset and a FastAPI-backed Retrieval-Augmented Generation (RAG) pipeline.
+                </p>
+                <p id="about-live-status" class="font-body text-body-md text-light-on-surface-variant">Loading dataset &amp; index status...</p>
+            </header>
+
+            <div class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
+                <article
+                    class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+                    <h2 class="font-headline text-title-lg text-light-on-surface">What CompareBite Does</h2>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                        Instead of relying on opaque star averages alone, CompareBite helps diners discover restaurants
+                        by locality, inspect recurring strengths and drawbacks, compare two restaurants side by side,
+                        and see which dishes are most frequently mentioned in reviews.
+                    </p>
+                </article>
+
+                <article
+                    class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+                    <h2 class="font-headline text-title-lg text-light-on-surface">How Restaurant Comparisons Work</h2>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                        When you select Restaurant A and Restaurant B, CompareBite evaluates five dimensions—Food
+                        Quality, Service, Ambience, Value for Money, and Overall Experience—presenting positive
+                        observations, negative observations, and supporting quotes without declaring an automatic
+                        winner.
+                    </p>
+                </article>
+
+                <article
+                    class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+                    <h2 class="font-headline text-title-lg text-light-on-surface">How Customer Reviews &amp; RAG Are
+                        Used</h2>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                        Written Zomato customer reviews are indexed so our RAG system retrieves relevant review passages
+                        for each topic. AI-generated summaries are always visually separated from verbatim customer
+                        quotations so you can verify every claim yourself.
+                    </p>
+                </article>
+
+                <article
+                    class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+                    <h2 class="font-headline text-title-lg text-light-on-surface">Why We Avoid Unsupported Claims</h2>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                        CompareBite never fabricates ratings, review counts, sales-based &#34;best-seller&#34; tags, or
+                        exact distances when coordinates are missing. Hygiene or service complaints are framed strictly
+                        as customer-reported concerns, and restaurants with too few written reviews display a fairness
+                        warning.
+                    </p>
+                </article>
+            </div>
+
+            <section
+                class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                    <h2 class="font-headline text-title-lg text-light-on-surface">Ready to explore nearby restaurants?
+                    </h2>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Start with locality-based discovery
+                        or compare two restaurants side by side.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                    <a href="../discover-nearby/DiscoverNearby.html"
+                        class="rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary hover:bg-light-primary-container">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html"
+                        class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-container">Compare
+                        Restaurants</a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Shared Footer -->
+        <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+            <div
+                class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
+                <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Powered by Zomato Restaurant Dataset
+                        &amp; AI-based RAG.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-lg">
+                    <a href="../discover-nearby/DiscoverNearby.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Compare</a>
+                    <a href="../drawbacks-reviews/DrawbacksAndReviews.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Drawbacks
+                        &amp; Reviews</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Food
+                        Leaderboard</a>
+                    <a href="../about/AboutCompareBite.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">About</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <script src="../shared/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            CompareBite.apiGet('/api/health').then(function (data) {
+                var el = document.getElementById('about-live-status');
+                if (el) {
+                    el.textContent = 'Live Dataset Status: ' + data.restaurants_count.toLocaleString()
+                        + ' restaurants, ' + data.reviews_count.toLocaleString()
+                        + ' reviews. ' + (data.vector_db_available
+                            ? data.indexed_chunks.toLocaleString() + ' semantic vector chunks indexed.'
+                            : 'Semantic vector index unavailable; dataset keyword fallback is active.');
+                }
+            }).catch(function () {
+                var el = document.getElementById('about-live-status');
+                if (el) el.textContent = 'Dataset status unavailable (backend offline).';
+            });
+        });
+    </script>
+</body>
+
+</html>

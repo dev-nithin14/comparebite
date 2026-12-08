@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Comparison — Elite19 – CompareBite</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'warning': '#9A5B00',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF0D5',
+                        'on-warning-container': '#5C3400',
+                        'light-primary': '#AB2E07',
+                        'light-on-primary': '#FFFFFF',
+                        'light-primary-container': '#CE4621',
+                        'light-on-primary-container': '#FFFBFF',
+                        'light-secondary': '#2C694E',
+                        'light-on-secondary': '#FFFFFF',
+                        'light-secondary-container': '#AEEECB',
+                        'light-on-secondary-container': '#164A33',
+                        'light-tertiary': '#006191',
+                        'light-on-tertiary': '#FFFFFF',
+                        'light-tertiary-container': '#007BB6',
+                        'light-on-tertiary-container': '#FCFCFF',
+                        'light-error': '#BA1A1A',
+                        'light-on-error': '#FFFFFF',
+                        'light-error-container': '#FFDAD6',
+                        'light-on-error-container': '#93000A',
+                        'light-background': '#FFF8F6',
+                        'light-on-background': '#261815',
+                        'light-surface': '#FFF8F6',
+                        'light-surface-dim': '#EED5CE',
+                        'light-surface-bright': '#FFF8F6',
+                        'light-surface-container-lowest': '#FFFFFF',
+                        'light-surface-container-low': '#FFF1ED',
+                        'light-surface-container': '#FFE9E4',
+                        'light-surface-container-high': '#FDE3DC',
+                        'light-surface-container-highest': '#F7DDD7',
+                        'light-on-surface': '#261815',
+                        'light-surface-variant': '#FFDBD2',
+                        'light-on-surface-variant': '#59413B',
+                        'light-outline': '#8D7169',
+                        'light-outline-variant': '#E1BFB6',
+                        'light-inverse-surface': '#3C2D29',
+                        'light-inverse-on-surface': '#FFEDE9',
+                        'light-inverse-primary': '#FFB5A1',
+                        'light-shadow': '#000000',
+                        'light-scrim': '#000000',
+                        'dark-primary': '#FFB5A1',
+                        'dark-on-primary': '#611300',
+                        'dark-primary-container': '#F4613A',
+                        'dark-on-primary-container': '#2A0400',
+                        'dark-secondary': '#95D4B3',
+                        'dark-on-secondary': '#003824',
+                        'dark-secondary-container': '#12533A',
+                        'dark-on-secondary-container': '#87C6A5',
+                        'dark-tertiary': '#8FCDFF',
+                        'dark-on-tertiary': '#00344F',
+                        'dark-tertiary-container': '#3198D7',
+                        'dark-on-tertiary-container': '#001422',
+                        'dark-error': '#FFB4AB',
+                        'dark-on-error': '#690005',
+                        'dark-error-container': '#93000A',
+                        'dark-on-error-container': '#FFDAD6',
+                        'dark-background': '#1D100D',
+                        'dark-on-background': '#F7DDD7',
+                        'dark-surface': '#1D100D',
+                        'dark-surface-dim': '#1D100D',
+                        'dark-surface-bright': '#463531',
+                        'dark-surface-container-lowest': '#170B08',
+                        'dark-surface-container-low': '#261815',
+                        'dark-surface-container': '#2A1C19',
+                        'dark-surface-container-high': '#352623',
+                        'dark-surface-container-highest': '#41312D',
+                        'dark-on-surface': '#F7DDD7',
+                        'dark-surface-variant': '#59413B',
+                        'dark-on-surface-variant': '#E1BFB6',
+                        'dark-outline': '#A98A82',
+                        'dark-outline-variant': '#59413B',
+                        'dark-inverse-surface': '#F7DDD7',
+                        'dark-inverse-on-surface': '#3C2D29',
+                        'dark-inverse-primary': '#AF300A',
+                        'dark-shadow': '#000000',
+                        'dark-scrim': '#000000',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+                        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Shared Navigation Shell -->
+        <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+            <div
+                class="mx-auto flex max-w-7xl items-center justify-between gap-gutter-md px-gutter-md py-gutter-md md:px-gutter-lg">
+                <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm shrink-0">
+                    <span
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
+                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">restaurant</span>
+                    </span>
+                    <span data-design-text-token="title-md"
+                        class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                </a>
+
+                <nav aria-label="Main Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+                    <a href="../home/HomePage.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Home</a>
+                    <a href="../discover-nearby/DiscoverNearby.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html" aria-current="page"
+                        class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-gutter-xs">Compare
+                        Restaurants</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Food
+                        Leaderboard</a>
+                    <a href="../about/AboutCompareBite.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">About</a>
+                </nav>
+
+                <div class="flex items-center gap-gutter-sm">
+                    <div
+                        class="hidden sm:flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs">
+                        <span class="material-symbols-outlined text-title-md text-light-primary"
+                            aria-hidden="true">location_on</span>
+                        <span id="header-locality" data-design-text-token="label-md"
+                            class="font-label text-label-md text-light-on-surface">Indiranagar</span>
+                    </div>
+                    <button type="button" onclick="window.location.href='../discover-nearby/DiscoverNearby.html'"
+                        class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs text-light-primary hover:bg-light-surface-container-low">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md hidden md:inline">Detect
+                            Location</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main
+            class="flex-1 mx-auto w-full max-w-7xl px-gutter-md py-gutter-xl md:px-gutter-lg flex flex-col gap-gutter-xl">
+            <!-- Page Title & Restaurant Selectors -->
+            <section class="flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                    <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+                        Side-by-Side Restaurant Comparison</h1>
+                    <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">
+                        Balanced, evidence-based comparison powered by retrieved customer reviews. CompareBite does not
+                        declare a winner—inspect both strengths and limitations.
+                    </p>
+                </div>
+
+                <!-- Restaurant A & B Selectors -->
+                <div class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
+                    <div
+                        class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+                        <label class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-primary">Restaurant A</span>
+                            <input id="search-rest-a" type="search" placeholder="Search all 12,137 restaurants..."
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                            <select id="select-rest-a"
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                <option value="">Loading restaurants...</option>
+                            </select>
+                        </label>
+                        <div class="flex items-center gap-gutter-md">
+                            <div
+                                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-primary">
+                                <span class="material-symbols-outlined text-headline-md"
+                                    aria-hidden="true">restaurant</span>
+                            </div>
+                            <div class="flex flex-col gap-gutter-xs">
+                                <h2 id="card-a-name" class="font-headline text-title-lg text-light-on-surface">Select
+                                    Restaurant A</h2>
+                                <p id="card-a-sub" class="font-body text-body-md text-light-on-surface-variant">—</p>
+                                <div class="flex items-center gap-gutter-sm font-label text-label-md tabular-nums">
+                                    <span id="card-a-rate"
+                                        class="inline-flex items-center gap-gutter-xs rounded-full bg-light-secondary-container px-gutter-sm py-gutter-xs text-light-on-secondary-container">—</span>
+                                    <span id="card-a-reviews" class="text-light-on-surface-variant">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+                        <label class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-primary">Restaurant B</span>
+                            <input id="search-rest-b" type="search" placeholder="Search all 12,137 restaurants..."
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                            <select id="select-rest-b"
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                <option value="">Loading restaurants...</option>
+                            </select>
+                        </label>
+                        <div class="flex items-center gap-gutter-md">
+                            <div
+                                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-low text-light-primary">
+                                <span class="material-symbols-outlined text-headline-md"
+                                    aria-hidden="true">restaurant</span>
+                            </div>
+                            <div class="flex flex-col gap-gutter-xs">
+                                <h2 id="card-b-name" class="font-headline text-title-lg text-light-on-surface">Select
+                                    Restaurant B</h2>
+                                <p id="card-b-sub" class="font-body text-body-md text-light-on-surface-variant">—</p>
+                                <div class="flex items-center gap-gutter-sm font-label text-label-md tabular-nums">
+                                    <span id="card-b-rate"
+                                        class="inline-flex items-center gap-gutter-xs rounded-full bg-light-secondary-container px-gutter-sm py-gutter-xs text-light-on-secondary-container">—</span>
+                                    <span id="card-b-reviews" class="text-light-on-surface-variant">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preference + Compare Button -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
+                    <input id="compare-preference" type="text"
+                        placeholder="Optional preference (e.g., breakfast, value for money, family dinner)..."
+                        class="flex-1 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <button id="run-compare-btn" type="button"
+                        class="rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary hover:bg-light-primary-container">
+                        Compare Restaurants
+                    </button>
+                </div>
+
+                <!-- Guardrail / Warning / Error Banner -->
+                <div id="compare-warning-banner"
+                    class="hidden rounded-lg border border-light-outline-variant bg-warning-container px-gutter-lg py-gutter-md text-on-warning-container flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">info</span>
+                    <p id="compare-warning-text" class="font-body text-body-md"></p>
+                </div>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div id="compare-loading"
+                class="hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center font-body text-body-md text-light-on-surface-variant">
+                Retrieving customer review evidence and generating comparison...
+            </div>
+
+            <!-- Category Comparison Sections -->
+            <section id="compare-dimensions" class="flex flex-col gap-gutter-lg"></section>
+
+            <!-- Final Section: Balanced Comparison Summary -->
+            <section id="compare-summary-box"
+                class="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-headline-md text-light-primary"
+                        aria-hidden="true">balance</span>
+                    <h2 class="font-headline text-headline-md text-light-on-surface">Balanced Comparison Summary</h2>
+                </div>
+                <p id="compare-conclusion" class="font-body text-body-lg text-light-on-surface max-w-prose text-pretty">
+                    Select two restaurants and click Compare Restaurants to view evidence-based insights.
+                </p>
+                <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+                    <a id="link-drawbacks-a" href="../drawbacks-reviews/DrawbacksAndReviews.html"
+                        class="rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary hover:bg-light-primary-container">Inspect
+                        Drawbacks &amp; Reviews</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-container">View
+                        Most Mentioned Dishes</a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Shared Footer -->
+        <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+            <div
+                class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
+                <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Uses restaurant and review records from the Zomato dataset; review retrieval methods are identified in the results.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-lg">
+                    <a href="../discover-nearby/DiscoverNearby.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Compare</a>
+                    <a href="../drawbacks-reviews/DrawbacksAndReviews.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Drawbacks
+                        &amp; Reviews</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Food
+                        Leaderboard</a>
+                    <a href="../about/AboutCompareBite.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">About</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <script src="../shared/api.js"></script>
+    <script>
+        var restaurantsList = [];
+        var restaurantCache = {};
+        var searchTimers = { a: null, b: null };
+
+        function cacheRestaurants(items) {
+            (items || []).forEach(function (r) {
+                restaurantCache[r.restaurant_id] = r;
+            });
+        }
+
+        function renderSelectOptions(selectEl, items, selectedId) {
+            if (!items || items.length === 0) {
+                selectEl.innerHTML = '<option value="">No matching restaurants found</option>';
+                return;
+            }
+            selectEl.innerHTML = items.map(function (r) {
+                return '<option value="' + CompareBite.escapeHtml(r.restaurant_id) + '">'
+                    + CompareBite.escapeHtml(r.name) + ' (' + CompareBite.escapeHtml(r.location || 'N/A') + ' • ' + (r.review_count || 0) + ' reviews)'
+                    + '</option>';
+            }).join('');
+            if (selectedId && items.some(function (x) { return x.restaurant_id === selectedId; })) {
+                selectEl.value = selectedId;
+            }
+        }
+
+        async function searchSelector(side, query) {
+            var sel = document.getElementById('select-rest-' + side);
+            var params = new URLSearchParams({ limit: '50' });
+            if (query && query.trim()) params.set('q', query.trim());
+            try {
+                var data = await CompareBite.apiGet('/api/restaurants?' + params.toString());
+                var items = data.restaurants || [];
+                cacheRestaurants(items);
+                renderSelectOptions(sel, items, sel.value);
+                if (items.length > 0) {
+                    updateHeaderCard(side, restaurantCache[sel.value] || items[0]);
+                }
+            } catch (e) {
+                document.getElementById('compare-warning-text').textContent = 'Restaurant search failed: ' + e.message;
+                document.getElementById('compare-warning-banner').classList.remove('hidden');
+            }
+        }
+
+        function updateHeaderCard(prefix, r) {
+            if (!r) return;
+            document.getElementById('card-' + prefix + '-name').textContent = r.name;
+            document.getElementById('card-' + prefix + '-sub').textContent = (r.cuisines || 'Cuisine not listed') + ' • ' + (r.location || 'Area not listed');
+            document.getElementById('card-' + prefix + '-rate').textContent = CompareBite.formatRating(r.rate) + (r.rate !== null ? ' ★' : '');
+            document.getElementById('card-' + prefix + '-reviews').textContent = (r.review_count || 0) + ' dataset reviews • ' + CompareBite.formatCost(r.approx_cost_for_two);
+        }
+
+        function renderDimensionBlock(dimData) {
+            var posHtml = (dimData.positive_feedback || []).map(function (r) {
+                return '<p class="font-body text-body-md text-light-on-surface-variant">• ' + CompareBite.escapeHtml(r.review_text) + '</p>';
+            }).join('') || '<p class="font-body text-body-md text-light-on-surface-variant">No positive snippets retrieved for this factor.</p>';
+
+            var negHtml = (dimData.negative_feedback || []).map(function (r) {
+                return '<p class="font-body text-body-md text-light-on-surface-variant">• ' + CompareBite.escapeHtml(r.review_text) + '</p>';
+            }).join('') || '<p class="font-body text-body-md text-light-on-surface-variant">No negative snippets retrieved for this factor.</p>';
+
+            var quotesHtml = (dimData.evidence || []).slice(0, 2).map(function (r) {
+                return '<blockquote class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">'
+                    + '<p class="font-body text-body-md text-light-on-surface italic">"' + CompareBite.escapeHtml(r.review_text) + '"</p>'
+                    + '<footer class="mt-gutter-xs font-label text-label-md text-light-on-surface-variant">— ' + CompareBite.escapeHtml(r.review_rating || 'Zomato Review') + '</footer>'
+                    + '</blockquote>';
+            }).join('');
+
+            return '<div class="flex flex-col gap-gutter-md">'
+                + '<div class="rounded-md bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">'
+                + '  <span class="inline-flex w-fit items-center rounded-full bg-light-surface-container-high px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface">Retrieved Review Evidence</span>'
+                + '  <p class="font-body text-body-md text-light-on-surface">' + CompareBite.escapeHtml(dimData.summary) + '</p>'
+                + '</div>'
+                + '<div class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md text-light-secondary">Positive Observations</span>' + posHtml + '</div>'
+                + '<div class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md text-light-error">Negative Observations</span>' + negHtml + '</div>'
+                + quotesHtml
+                + '</div>';
+        }
+
+        async function runComparison() {
+            var selA = document.getElementById('select-rest-a');
+            var selB = document.getElementById('select-rest-b');
+            var ridA = selA.value;
+            var ridB = selB.value;
+            var rA = restaurantCache[ridA] || restaurantsList.find(function (x) { return x.restaurant_id === ridA; });
+            var rB = restaurantCache[ridB] || restaurantsList.find(function (x) { return x.restaurant_id === ridB; });
+            if (!rA || !rB) return;
+
+            var warnBanner = document.getElementById('compare-warning-banner');
+            var loadingEl = document.getElementById('compare-loading');
+            var dimsEl = document.getElementById('compare-dimensions');
+            if (ridA === ridB) {
+                loadingEl.classList.add('hidden');
+                dimsEl.innerHTML = '';
+                document.getElementById('compare-warning-text').textContent = 'Choose two different restaurants to compare.';
+                warnBanner.classList.remove('hidden');
+                return;
+            }
+
+            updateHeaderCard('a', rA);
+            updateHeaderCard('b', rB);
+            document.getElementById('link-drawbacks-a').href = '../drawbacks-reviews/DrawbacksAndReviews.html?id=' + encodeURIComponent(rA.restaurant_id);
+
+            warnBanner.classList.add('hidden');
+            loadingEl.classList.remove('hidden');
+            dimsEl.innerHTML = '';
+
+            try {
+                var data = await CompareBite.apiPost('/api/compare', {
+                    restaurant_a: rA.name,
+                    restaurant_b: rB.name,
+                    restaurant_a_id: rA.restaurant_id,
+                    restaurant_b_id: rB.restaurant_id,
+                    preference: (document.getElementById('compare-preference').value || '').trim(),
+                });
+
+                loadingEl.classList.add('hidden');
+                var notices = (data.warnings || []).slice();
+                ['restaurant_a', 'restaurant_b'].forEach(function (key) {
+                    var restaurant = data[key];
+                    if (restaurant && restaurant.retrieval_mode === 'semantic_vector') {
+                        notices.push(restaurant.metadata.name + ': semantic vector retrieval (ChromaDB).');
+                    } else if (restaurant && restaurant.retrieval_mode === 'keyword_fallback') {
+                        notices.push(restaurant.metadata.name + ': keyword fallback using dataset reviews.');
+                    } else if (restaurant && restaurant.retrieval_mode === 'mixed') {
+                        notices.push(restaurant.metadata.name + ': mixed semantic-vector and keyword-fallback evidence.');
+                    } else if (restaurant && restaurant.retrieval_mode === 'none') {
+                        notices.push(restaurant.metadata.name + ': no review evidence retrieved.');
+                    }
+                });
+                if (notices.length > 0) {
+                    document.getElementById('compare-warning-text').textContent = notices.join(' | ');
+                    warnBanner.classList.remove('hidden');
+                }
+
+                var factorTitles = [
+                    { key: 'food', title: '1. Food Quality', icon: 'restaurant_menu' },
+                    { key: 'service', title: '2. Service', icon: 'support_agent' },
+                    { key: 'ambience', title: '3. Ambience', icon: 'weekend' },
+                    { key: 'value', title: '4. Value for Money', icon: 'payments' },
+                ];
+
+                dimsEl.innerHTML = factorTitles.map(function (f) {
+                    var dimA = data.restaurant_a.dimensions[f.key] || { summary: 'Insufficient evidence' };
+                    var dimB = data.restaurant_b.dimensions[f.key] || { summary: 'Insufficient evidence' };
+                    return '<article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md">'
+                        + '<div class="flex items-center gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm">'
+                        + '  <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">' + f.icon + '</span>'
+                        + '  <h2 class="font-headline text-headline-md text-light-on-surface">' + f.title + '</h2>'
+                        + '</div>'
+                        + '<div class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">'
+                        + renderDimensionBlock(dimA)
+                        + renderDimensionBlock(dimB)
+                        + '</div></article>';
+                }).join('');
+
+                document.getElementById('compare-conclusion').textContent = data.conclusion || '';
+            } catch (err) {
+                loadingEl.classList.add('hidden');
+                document.getElementById('compare-warning-text').textContent = 'Comparison failed: ' + err.message;
+                warnBanner.classList.remove('hidden');
+            }
+        }
+
+        async function ensureRestaurantInList(id, items) {
+            if (!id || items.some(function (x) { return x.restaurant_id === id; })) return items;
+            try {
+                var det = await CompareBite.apiGet('/api/restaurants/' + encodeURIComponent(id));
+                if (det && det.metadata) {
+                    cacheRestaurants([det.metadata]);
+                    return [det.metadata].concat(items);
+                }
+            } catch (e) {
+                document.getElementById('compare-warning-text').textContent = 'Could not load a selected restaurant: ' + e.message;
+                document.getElementById('compare-warning-banner').classList.remove('hidden');
+            }
+            return items;
+        }
+
+        document.addEventListener('DOMContentLoaded', async function () {
+            try {
+                var data = await CompareBite.apiGet('/api/restaurants?limit=80');
+                restaurantsList = data.restaurants || [];
+                cacheRestaurants(restaurantsList);
+
+                var aParam = CompareBite.getQueryParam('a');
+                var bParam = CompareBite.getQueryParam('b');
+                var pair = CompareBite.getComparePair();
+                var targetA = aParam || (pair.a && pair.a.id) || null;
+                var targetB = bParam || (pair.b && pair.b.id) || null;
+
+                restaurantsList = await ensureRestaurantInList(targetA, restaurantsList);
+                restaurantsList = await ensureRestaurantInList(targetB, restaurantsList);
+
+                var selA = document.getElementById('select-rest-a');
+                var selB = document.getElementById('select-rest-b');
+                renderSelectOptions(selA, restaurantsList, targetA);
+                renderSelectOptions(selB, restaurantsList, targetB);
+                if (!targetB && selB.options.length > 1) selB.selectedIndex = 1;
+
+                selA.addEventListener('change', runComparison);
+                selB.addEventListener('change', runComparison);
+                document.getElementById('run-compare-btn').addEventListener('click', runComparison);
+
+                ['a', 'b'].forEach(function (side) {
+                    var inp = document.getElementById('search-rest-' + side);
+                    inp.addEventListener('input', function () {
+                        clearTimeout(searchTimers[side]);
+                        searchTimers[side] = setTimeout(function () {
+                            searchSelector(side, inp.value);
+                        }, 250);
+                    });
+                });
+
+                if (restaurantsList.length >= 2) runComparison();
+            } catch (err) {
+                document.getElementById('compare-warning-text').textContent = 'Could not load restaurant list: ' + err.message;
+                document.getElementById('compare-warning-banner').classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>

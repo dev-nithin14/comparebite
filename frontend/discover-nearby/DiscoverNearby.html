@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Nearby Restaurants — Elite19 – CompareBite</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'warning': '#9A5B00',
+                        'on-warning': '#FFFFFF',
+                        'warning-container': '#FEF0D5',
+                        'on-warning-container': '#5C3400',
+                        'light-primary': '#AB2E07',
+                        'light-on-primary': '#FFFFFF',
+                        'light-primary-container': '#CE4621',
+                        'light-on-primary-container': '#FFFBFF',
+                        'light-secondary': '#2C694E',
+                        'light-on-secondary': '#FFFFFF',
+                        'light-secondary-container': '#AEEECB',
+                        'light-on-secondary-container': '#164A33',
+                        'light-tertiary': '#006191',
+                        'light-on-tertiary': '#FFFFFF',
+                        'light-tertiary-container': '#007BB6',
+                        'light-on-tertiary-container': '#FCFCFF',
+                        'light-error': '#BA1A1A',
+                        'light-on-error': '#FFFFFF',
+                        'light-error-container': '#FFDAD6',
+                        'light-on-error-container': '#93000A',
+                        'light-background': '#FFF8F6',
+                        'light-on-background': '#261815',
+                        'light-surface': '#FFF8F6',
+                        'light-surface-dim': '#EED5CE',
+                        'light-surface-bright': '#FFF8F6',
+                        'light-surface-container-lowest': '#FFFFFF',
+                        'light-surface-container-low': '#FFF1ED',
+                        'light-surface-container': '#FFE9E4',
+                        'light-surface-container-high': '#FDE3DC',
+                        'light-surface-container-highest': '#F7DDD7',
+                        'light-on-surface': '#261815',
+                        'light-surface-variant': '#FFDBD2',
+                        'light-on-surface-variant': '#59413B',
+                        'light-outline': '#8D7169',
+                        'light-outline-variant': '#E1BFB6',
+                        'light-inverse-surface': '#3C2D29',
+                        'light-inverse-on-surface': '#FFEDE9',
+                        'light-inverse-primary': '#FFB5A1',
+                        'light-shadow': '#000000',
+                        'light-scrim': '#000000',
+                        'dark-primary': '#FFB5A1',
+                        'dark-on-primary': '#611300',
+                        'dark-primary-container': '#F4613A',
+                        'dark-on-primary-container': '#2A0400',
+                        'dark-secondary': '#95D4B3',
+                        'dark-on-secondary': '#003824',
+                        'dark-secondary-container': '#12533A',
+                        'dark-on-secondary-container': '#87C6A5',
+                        'dark-tertiary': '#8FCDFF',
+                        'dark-on-tertiary': '#00344F',
+                        'dark-tertiary-container': '#3198D7',
+                        'dark-on-tertiary-container': '#001422',
+                        'dark-error': '#FFB4AB',
+                        'dark-on-error': '#690005',
+                        'dark-error-container': '#93000A',
+                        'dark-on-error-container': '#FFDAD6',
+                        'dark-background': '#1D100D',
+                        'dark-on-background': '#F7DDD7',
+                        'dark-surface': '#1D100D',
+                        'dark-surface-dim': '#1D100D',
+                        'dark-surface-bright': '#463531',
+                        'dark-surface-container-lowest': '#170B08',
+                        'dark-surface-container-low': '#261815',
+                        'dark-surface-container': '#2A1C19',
+                        'dark-surface-container-high': '#352623',
+                        'dark-surface-container-highest': '#41312D',
+                        'dark-on-surface': '#F7DDD7',
+                        'dark-surface-variant': '#59413B',
+                        'dark-on-surface-variant': '#E1BFB6',
+                        'dark-outline': '#A98A82',
+                        'dark-outline-variant': '#59413B',
+                        'dark-inverse-surface': '#F7DDD7',
+                        'dark-inverse-on-surface': '#3C2D29',
+                        'dark-inverse-primary': '#AF300A',
+                        'dark-shadow': '#000000',
+                        'dark-scrim': '#000000',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Wix Madefor Display"', 'sans-serif'],
+                        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+                        'title': ['"Instrument Sans"', 'sans-serif'],
+                        'body': ['"Instrument Sans"', 'sans-serif'],
+                        'label': ['"Instrument Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+                        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '220ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Shared Navigation Shell -->
+        <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface-container-lowest">
+            <div
+                class="mx-auto flex max-w-7xl items-center justify-between gap-gutter-md px-gutter-md py-gutter-md md:px-gutter-lg">
+                <a href="../home/HomePage.html" class="flex items-center gap-gutter-sm shrink-0">
+                    <span
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
+                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">restaurant</span>
+                    </span>
+                    <span data-design-text-token="title-md"
+                        class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                </a>
+
+                <nav aria-label="Main Navigation" class="hidden lg:flex items-center gap-gutter-lg">
+                    <a href="../home/HomePage.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Home</a>
+                    <a href="../discover-nearby/DiscoverNearby.html" aria-current="page"
+                        class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-gutter-xs">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Compare
+                        Restaurants</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">Food
+                        Leaderboard</a>
+                    <a href="../about/AboutCompareBite.html"
+                        class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface pb-gutter-xs transition-colors duration-state-change">About</a>
+                </nav>
+
+                <div class="flex items-center gap-gutter-sm">
+                    <div
+                        class="hidden sm:flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs">
+                        <span class="material-symbols-outlined text-title-md text-light-primary"
+                            aria-hidden="true">location_on</span>
+                        <span id="header-locality" data-design-text-token="label-md"
+                            class="font-label text-label-md text-light-on-surface">Indiranagar</span>
+                    </div>
+                    <button type="button" onclick="detectUserLocation()"
+                        data-component-id="button-with-icon" data-component-type="button"
+                        data-component-variant="with-icon"
+                        class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs text-light-primary transition-colors duration-state-change hover:bg-light-surface-container-low">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md hidden md:inline">Detect
+                            Location</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 mx-auto w-full max-w-7xl px-gutter-md py-gutter-xl md:px-gutter-lg">
+            <!-- Page Header & Location Controls -->
+            <section class="mb-gutter-xl flex flex-col gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-md md:flex-row md:items-end md:justify-between">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">
+                            Discover Nearby Restaurants</h1>
+                        <p id="discover-subtitle" class="font-body text-body-md text-light-on-surface-variant">
+                            Showing locality-based matches. Exact distances are unavailable where dataset coordinates are missing.
+                        </p>
+                    </div>
+
+                    <div id="discover-count-badge"
+                        class="inline-flex items-center gap-gutter-xs rounded-md border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface">
+                        Loading restaurants...
+                    </div>
+                </div>
+
+                <!-- Search & Manual Locality Bar -->
+                <div
+                    class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm grid grid-cols-1 gap-gutter-md md:grid-cols-12 md:items-end">
+                    <label class="flex flex-col gap-gutter-xs md:col-span-5">
+                        <span class="font-label text-label-md text-light-on-surface">Search Restaurant, Cuisine, or Food
+                            Item</span>
+                        <div class="relative flex items-center">
+                            <span aria-hidden="true"
+                                class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-lg pointer-events-none">search</span>
+                            <input id="discover-search" type="search" placeholder="Search Masala Dosa, Biryani, Jalsa..."
+                                class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                        </div>
+                    </label>
+
+                    <label class="flex flex-col gap-gutter-xs md:col-span-4">
+                        <span class="font-label text-label-md text-light-on-surface">Manual Area / Locality</span>
+                        <div class="relative flex items-center">
+                            <span aria-hidden="true"
+                                class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-lg pointer-events-none">location_city</span>
+                            <input id="discover-location" list="discover-locality-list" type="text" value="Indiranagar" placeholder="Enter locality manually..."
+                                class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                            <datalist id="discover-locality-list"></datalist>
+                        </div>
+                    </label>
+
+                    <div class="flex items-center gap-gutter-sm md:col-span-3">
+                        <button type="button" onclick="detectUserLocation()"
+                            class="inline-flex w-full items-center justify-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-label text-label-lg text-light-primary hover:bg-light-surface-container">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">my_location</span>
+                            <span>Use Current Location</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Layout: Filters Sidebar + Results Grid -->
+            <div class="grid grid-cols-1 gap-gutter-xl lg:grid-cols-12">
+                <!-- Filters Panel -->
+                <aside class="lg:col-span-3">
+                    <div
+                        class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+                        <div
+                            class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+                            <h2 class="font-headline text-title-lg text-light-on-surface">Filters</h2>
+                            <button id="reset-filters-btn" type="button"
+                                class="font-label text-label-md text-light-primary hover:underline">Reset All</button>
+                        </div>
+
+                        <!-- Veg / Non-Veg -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-on-surface">Dietary Preference</span>
+                            <div id="dietary-buttons" class="flex flex-wrap gap-gutter-xs">
+                                <button type="button" data-dietary=""
+                                    class="rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary">All</button>
+                                <button type="button" data-dietary="vegetarian"
+                                    class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Vegetarian</button>
+                                <button type="button" data-dietary="non-vegetarian"
+                                    class="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Non-Veg</button>
+                            </div>
+                        </div>
+
+                        <!-- Cuisine -->
+                        <label class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-on-surface">Cuisine</span>
+                            <select id="discover-cuisine"
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                <option value="">All Cuisines</option>
+                                <option value="North Indian">North Indian</option>
+                                <option value="South Indian">South Indian</option>
+                                <option value="Chinese">Chinese</option>
+                                <option value="Continental">Continental</option>
+                                <option value="Cafe">Cafe</option>
+                                <option value="Biryani">Biryani</option>
+                            </select>
+                        </label>
+
+                        <!-- Food Category -->
+                        <label class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-on-surface">Popular Dish</span>
+                            <select id="discover-food-item"
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                <option value="">All Dishes</option>
+                                <option value="Biryani">Biryani</option>
+                                <option value="Dosa">Dosa</option>
+                                <option value="Pizza">Pizza</option>
+                                <option value="Burger">Burger</option>
+                                <option value="Coffee">Coffee</option>
+                            </select>
+                        </label>
+
+                        <!-- Meal Type -->
+                        <label class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-on-surface">Restaurant / Meal Type</span>
+                            <select id="discover-meal"
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                <option value="">Any Type</option>
+                                <option value="Quick Bites">Quick Bites</option>
+                                <option value="Casual Dining">Casual Dining</option>
+                                <option value="Cafe">Cafe</option>
+                                <option value="Bakery">Bakery</option>
+                                <option value="Dessert Parlor">Dessert Parlor</option>
+                            </select>
+                        </label>
+
+                        <!-- Rating -->
+                        <div class="flex flex-col gap-gutter-xs">
+                            <span class="font-label text-label-md text-light-on-surface">Dataset Rating</span>
+                            <div class="flex flex-col gap-gutter-xs">
+                                <label
+                                    class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                                    <input type="radio" name="rating" value="" checked
+                                        class="text-light-primary focus:ring-light-primary">
+                                    <span>All (Include Unrated)</span>
+                                </label>
+                                <label
+                                    class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                                    <input type="radio" name="rating" value="4.0"
+                                        class="text-light-primary focus:ring-light-primary">
+                                    <span>4.0+ Stars</span>
+                                </label>
+                                <label
+                                    class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+                                    <input type="radio" name="rating" value="3.5"
+                                        class="text-light-primary focus:ring-light-primary">
+                                    <span>3.5+ Stars</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Budget (dataset-supported) -->
+                        <div class="flex flex-col gap-gutter-xs border-t border-light-outline-variant pt-gutter-md">
+                            <span class="font-label text-label-md text-light-on-surface">Approx. Budget (For Two)</span>
+                            <p class="font-body text-body-md text-light-on-surface-variant">Shown only when dataset
+                                price data exists.</p>
+                            <select id="discover-budget"
+                                class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                <option value="">Any Budget</option>
+                                <option value="0-600">Under ₹600</option>
+                                <option value="600-1200">₹600 – ₹1,200</option>
+                                <option value="1200-99999">Above ₹1,200</option>
+                            </select>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Results Area -->
+                <section class="lg:col-span-9 flex flex-col gap-gutter-lg">
+                    <!-- Comparison Tray Summary -->
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-lg py-gutter-md">
+                        <div class="flex items-center gap-gutter-sm">
+                            <span class="material-symbols-outlined text-title-lg text-light-primary"
+                                aria-hidden="true">compare_arrows</span>
+                            <span id="compare-tray-text" class="font-body text-body-md text-light-on-surface">Select up to 2 restaurants to compare side by side.</span>
+                        </div>
+                        <a id="compare-now-link" href="../compare-restaurants/CompareRestaurants.html"
+                            class="rounded bg-light-primary px-gutter-md py-gutter-xs font-label text-label-lg text-light-on-primary hover:bg-light-primary-container">Compare
+                            Now</a>
+                    </div>
+
+                    <!-- STATE 1: Default Results Grid (populated dynamically from FastAPI) -->
+                    <div id="state-results" class="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2"></div>
+
+                    <!-- STATE 2: Loading Skeleton -->
+                    <div id="state-loading" class="hidden grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
+                        <div
+                            class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+                            <div class="h-40 w-full rounded-md bg-light-surface-container-high"></div>
+                            <div class="h-5 w-2/3 rounded bg-light-surface-container-high"></div>
+                            <div class="h-4 w-1/2 rounded bg-light-surface-container"></div>
+                            <div class="h-10 w-full rounded bg-light-surface-container"></div>
+                        </div>
+                        <div
+                            class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+                            <div class="h-40 w-full rounded-md bg-light-surface-container-high"></div>
+                            <div class="h-5 w-2/3 rounded bg-light-surface-container-high"></div>
+                            <div class="h-4 w-1/2 rounded bg-light-surface-container"></div>
+                            <div class="h-10 w-full rounded bg-light-surface-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- STATE 3: Empty Result -->
+                    <div id="state-empty"
+                        class="hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-section text-center flex flex-col items-center gap-gutter-md">
+                        <span class="material-symbols-outlined text-display-lg text-light-on-surface-variant"
+                            aria-hidden="true">search_off</span>
+                        <h3 class="font-headline text-headline-md text-light-on-surface">No matching restaurants found
+                        </h3>
+                        <p class="font-body text-body-md text-light-on-surface-variant max-w-md">
+                            No restaurants in the Zomato dataset matched your current cuisine and rating filters in
+                            Indiranagar.
+                        </p>
+                        <button type="button" id="clear-filters-btn"
+                            class="rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary">Clear
+                            Filters</button>
+                    </div>
+
+                    <!-- STATE 4: Location Permission Denied / Error -->
+                    <div id="state-error"
+                        class="hidden rounded-lg border border-light-error bg-light-error-container p-gutter-lg text-light-on-error-container flex flex-col gap-gutter-sm">
+                        <div class="flex items-center gap-gutter-sm">
+                            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_off</span>
+                            <h3 id="state-error-title" class="font-headline text-title-lg">Location Permission Denied</h3>
+                        </div>
+                        <p id="state-error-message" class="font-body text-body-md">
+                            Browser location access was declined. Enter your locality or area manually in the search bar
+                            above to browse nearby restaurants.
+                        </p>
+                        <div>
+                            <button type="button" onclick="toggleStateView('results'); document.getElementById('discover-location').focus();"
+                                class="rounded bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface">Use
+                                Manual Locality</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Shared Footer -->
+        <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+            <div
+                class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
+                <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                    <p class="font-body text-body-md text-light-on-surface-variant">Uses restaurant and review records from the Zomato dataset; review retrieval methods are identified in the results.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-lg">
+                    <a href="../discover-nearby/DiscoverNearby.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Discover
+                        Nearby</a>
+                    <a href="../compare-restaurants/CompareRestaurants.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Compare</a>
+                    <a href="../drawbacks-reviews/DrawbacksAndReviews.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Drawbacks
+                        &amp; Reviews</a>
+                    <a href="../food-leaderboard/FoodLeaderboard.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">Food
+                        Leaderboard</a>
+                    <a href="../about/AboutCompareBite.html"
+                        class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary">About</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="../shared/api.js"></script>
+    <script>
+        var selectedDietary = '';
+        var debounceTimer = null;
+
+        function toggleStateView(mode) {
+            var ids = ['results', 'loading', 'empty', 'error'];
+            ids.forEach(function (id) {
+                var el = document.getElementById('state-' + id);
+                if (el) {
+                    if (id === mode) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateCompareTrayUI() {
+            var pair = CompareBite.getComparePair();
+            var trayEl = document.getElementById('compare-tray-text');
+            var linkEl = document.getElementById('compare-now-link');
+            var count = (pair.a ? 1 : 0) + (pair.b ? 1 : 0);
+            if (trayEl) {
+                if (pair.a && pair.b) {
+                    trayEl.innerHTML = 'Selected for Comparison: <strong>' + CompareBite.escapeHtml(pair.a.name) + '</strong> vs <strong>' + CompareBite.escapeHtml(pair.b.name) + '</strong>';
+                } else if (pair.a) {
+                    trayEl.innerHTML = 'Selected: <strong>' + CompareBite.escapeHtml(pair.a.name) + '</strong> — pick one more restaurant.';
+                } else {
+                    trayEl.textContent = 'Select up to 2 restaurants to compare side by side.';
+                }
+            }
+            if (linkEl) {
+                linkEl.textContent = count > 0 ? 'Compare Now (' + count + ')' : 'Compare Now';
+                var qs = [];
+                if (pair.a) qs.push('a=' + encodeURIComponent(pair.a.id));
+                if (pair.b) qs.push('b=' + encodeURIComponent(pair.b.id));
+                linkEl.href = '../compare-restaurants/CompareRestaurants.html' + (qs.length ? '?' + qs.join('&') : '');
+            }
+        }
+
+        function detectUserLocation() {
+            if (!navigator.geolocation) {
+                document.getElementById('state-error-title').textContent = 'Location Unavailable';
+                document.getElementById('state-error-message').textContent = 'Geolocation is not supported by your browser. Enter a locality manually.';
+                toggleStateView('error');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                function () {
+                    // Privacy: do not store coordinates; prompt user to confirm dataset locality
+                    var locInput = document.getElementById('discover-location');
+                    document.getElementById('discover-subtitle').textContent =
+                        'Location permission granted. Coordinates are not stored—showing locality-based dataset matches.';
+                    if (locInput) locInput.focus();
+                    fetchDiscoverResults();
+                },
+                function () {
+                    document.getElementById('state-error-title').textContent = 'Location Permission Denied';
+                    document.getElementById('state-error-message').textContent =
+                        'Browser location access was declined. Enter your locality or area manually in the search bar above to browse nearby restaurants.';
+                    toggleStateView('error');
+                },
+                { timeout: 6000 }
+            );
+        }
+
+        function renderCards(items) {
+            var container = document.getElementById('state-results');
+            if (!container) return;
+            container.innerHTML = items.map(function (r) {
+                var inCompare = CompareBite.isInCompare(r.restaurant_id);
+                var rateText = CompareBite.formatRating(r.rate);
+                var badgeClass = r.rate !== null && r.rate !== undefined
+                    ? 'bg-light-secondary-container text-light-on-secondary-container'
+                    : 'bg-light-surface-container-high text-light-on-surface';
+                return '<article class="h-full rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-sm overflow-hidden flex flex-col justify-between">'
+                    + '<div class="p-gutter-lg flex flex-col gap-gutter-sm">'
+                    + '  <div class="flex items-start justify-between gap-gutter-sm">'
+                    + '    <div>'
+                    + '      <h3 class="font-headline text-title-lg text-light-on-surface">' + CompareBite.escapeHtml(r.name) + '</h3>'
+                    + '      <p class="font-body text-body-md text-light-on-surface-variant">' + CompareBite.escapeHtml(r.cuisines || 'Cuisine not listed') + ' • ' + CompareBite.escapeHtml(r.location || 'Area not listed') + '</p>'
+                    + '    </div>'
+                    + '    <span class="inline-flex shrink-0 items-center gap-gutter-xs rounded-full px-gutter-md py-gutter-xs font-label text-label-md tabular-nums ' + badgeClass + '">'
+                    + (r.rate !== null && r.rate !== undefined ? '<span class="material-symbols-outlined text-label-lg" aria-hidden="true">star</span>' : '')
+                    + CompareBite.escapeHtml(rateText)
+                    + '    </span>'
+                    + '  </div>'
+                    + '  <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs font-body text-body-md text-light-on-surface-variant tabular-nums">'
+                    + '    <span>' + (r.review_count || 0) + ' written reviews</span>'
+                    + '    <span>•</span>'
+                    + '    <span>' + CompareBite.escapeHtml(CompareBite.formatCost(r.approx_cost_for_two)) + '</span>'
+                    + '  </div>'
+                    + '  <p class="font-body text-body-md text-light-on-surface-variant">' + CompareBite.escapeHtml(r.recommendation_reason || '') + '</p>'
+                    + '</div>'
+                    + '<footer class="flex items-center gap-gutter-sm px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest">'
+                    + '  <a href="../restaurant-details/RestaurantDetails.html?id=' + encodeURIComponent(r.restaurant_id) + '" class="inline-flex flex-1 items-center justify-center rounded bg-light-primary px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-primary hover:bg-light-primary-container">View Details</a>'
+                    + '  <button type="button" data-compare-id="' + CompareBite.escapeHtml(r.restaurant_id) + '" class="compare-toggle-btn inline-flex flex-1 items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">'
+                    + (inCompare ? 'Added to Compare' : 'Add to Compare')
+                    + '  </button>'
+                    + '</footer>'
+                    + '</article>';
+            }).join('');
+
+            container.querySelectorAll('.compare-toggle-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var rid = btn.getAttribute('data-compare-id');
+                    var found = items.find(function (x) { return x.restaurant_id === rid; });
+                    if (found) {
+                        CompareBite.addToCompare(found);
+                        updateCompareTrayUI();
+                        btn.textContent = 'Added to Compare';
+                    }
+                });
+            });
+        }
+
+        async function fetchDiscoverResults() {
+            var q = (document.getElementById('discover-search').value || '').trim();
+            var loc = (document.getElementById('discover-location').value || '').trim();
+            var cuisine = document.getElementById('discover-cuisine').value;
+            var foodItem = document.getElementById('discover-food-item').value;
+            var mealType = document.getElementById('discover-meal').value;
+            var budgetVal = document.getElementById('discover-budget').value;
+            var ratingRadio = document.querySelector('input[name="rating"]:checked');
+            var minRating = ratingRadio ? ratingRadio.value : '';
+
+            CompareBite.setStoredLocality(loc);
+            toggleStateView('loading');
+
+            var params = new URLSearchParams();
+            if (loc) params.set('location', loc);
+            if (q) params.set('q', q);
+            if (selectedDietary) params.set('dietary_preference', selectedDietary);
+            if (cuisine) params.set('cuisine', cuisine);
+            if (foodItem) params.set('food_item', foodItem);
+            if (mealType) params.set('meal_type', mealType);
+            if (minRating) params.set('min_rating', minRating);
+            if (budgetVal) {
+                var parts = budgetVal.split('-');
+                if (parts[0] && Number(parts[0]) > 0) params.set('min_budget', parts[0]);
+                if (parts[1] && Number(parts[1]) < 99999) params.set('max_budget', parts[1]);
+            }
+            params.set('limit', '20');
+
+            try {
+                var data = await CompareBite.apiGet('/api/discover?' + params.toString());
+                document.getElementById('discover-subtitle').textContent = data.note;
+                document.getElementById('discover-count-badge').textContent = data.count + ' match(es)';
+                if (!data.recommendations || data.recommendations.length === 0) {
+                    toggleStateView('empty');
+                    return;
+                }
+                renderCards(data.recommendations);
+                toggleStateView('results');
+            } catch (err) {
+                document.getElementById('state-error-title').textContent = 'Could Not Load Restaurants';
+                document.getElementById('state-error-message').textContent = err.message || 'Please check that the FastAPI server is running.';
+                toggleStateView('error');
+            }
+        }
+
+        function scheduleFetch() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(fetchDiscoverResults, 250);
+        }
+
+        function resetAllFilters() {
+            document.getElementById('discover-search').value = '';
+            document.getElementById('discover-cuisine').value = '';
+            document.getElementById('discover-food-item').value = '';
+            document.getElementById('discover-meal').value = '';
+            document.getElementById('discover-budget').value = '';
+            selectedDietary = '';
+            var firstRadio = document.querySelector('input[name="rating"][value=""]');
+            if (firstRadio) firstRadio.checked = true;
+            document.querySelectorAll('#dietary-buttons button').forEach(function (b) {
+                var active = b.getAttribute('data-dietary') === '';
+                b.className = active
+                    ? 'rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary'
+                    : 'rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface';
+            });
+            fetchDiscoverResults();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var qParam = CompareBite.getQueryParam('q');
+            var locParam = CompareBite.getQueryParam('location');
+            if (qParam) document.getElementById('discover-search').value = qParam;
+            if (locParam !== null) document.getElementById('discover-location').value = locParam;
+            else document.getElementById('discover-location').value = CompareBite.getStoredLocality();
+
+            updateCompareTrayUI();
+
+            document.getElementById('discover-search').addEventListener('input', scheduleFetch);
+            document.getElementById('discover-location').addEventListener('input', scheduleFetch);
+            document.getElementById('discover-cuisine').addEventListener('change', fetchDiscoverResults);
+            document.getElementById('discover-food-item').addEventListener('change', fetchDiscoverResults);
+            document.getElementById('discover-meal').addEventListener('change', fetchDiscoverResults);
+            document.getElementById('discover-budget').addEventListener('change', fetchDiscoverResults);
+            document.querySelectorAll('input[name="rating"]').forEach(function (r) {
+                r.addEventListener('change', fetchDiscoverResults);
+            });
+            document.getElementById('reset-filters-btn').addEventListener('click', resetAllFilters);
+            document.getElementById('clear-filters-btn').addEventListener('click', resetAllFilters);
+
+            document.querySelectorAll('#dietary-buttons button').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    selectedDietary = btn.getAttribute('data-dietary') || '';
+                    document.querySelectorAll('#dietary-buttons button').forEach(function (b) {
+                        var active = b === btn;
+                        b.className = active
+                            ? 'rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary'
+                            : 'rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface';
+                    });
+                    fetchDiscoverResults();
+                });
+            });
+
+            CompareBite.apiGet('/api/locations').then(function (data) {
+                var dl = document.getElementById('discover-locality-list');
+                if (!dl || !data.locations) return;
+                dl.innerHTML = data.locations.map(function (loc) {
+                    return '<option value="' + CompareBite.escapeHtml(loc) + '"></option>';
+                }).join('');
+            }).catch(function () {});
+
+            fetchDiscoverResults();
+        });
+    </script>
+
+
+</body>
+
+</html>
