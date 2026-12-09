@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.data.review_text import clean_review_text
+
 logger = logging.getLogger(__name__)
 
 PROCESSED_DIR = Path("data/processed")
@@ -17,15 +19,12 @@ def extract_structured_reviews(
     restaurants_path: Path = PROCESSED_DIR / "restaurants.parquet",
     output_path: Path = PROCESSED_DIR / "structured_reviews.parquet",
 ) -> pd.DataFrame:
-    """Enrich extracted reviews with restaurant metadata while preserving original text."""
+    """Clean extracted reviews and enrich them with restaurant metadata."""
     reviews_df = pd.read_parquet(reviews_path)
     restaurants_df = pd.read_parquet(restaurants_path)
 
-    # Filter out any empty/whitespace-only review texts
-    valid_mask = reviews_df["review_text"].notna() & (
-        reviews_df["review_text"].astype(str).str.strip() != ""
-    )
-    valid_reviews = reviews_df[valid_mask].copy()
+    reviews_df["review_text"] = reviews_df["review_text"].map(clean_review_text)
+    valid_reviews = reviews_df[reviews_df["review_text"].notna()].copy()
 
     # Rename review_id to source_record_id for clarity
     valid_reviews = valid_reviews.rename(columns={"review_id": "source_record_id"})

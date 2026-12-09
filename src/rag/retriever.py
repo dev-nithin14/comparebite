@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
+from src.data.review_text import clean_review_text
+
 if TYPE_CHECKING:
     from src.rag.vector_store import ReviewVectorStore
 
@@ -54,16 +56,18 @@ class ReviewRetriever:
 
         records = self._reviews_df.iloc[positions].to_dict(orient="records")
         terms = [t for t in re.findall(r"[a-zA-Z0-9]+", query.lower()) if len(t) > 2]
-        scored: list[tuple[int, dict[str, Any]]] = []
+        scored: list[tuple[int, dict[str, Any], str]] = []
         for rec in records:
-            text = self._value_as_text(rec.get("review_text"))
+            text = clean_review_text(rec.get("review_text"))
+            if text is None:
+                continue
             lowered = text.lower()
             hits = sum(1 for t in terms if t in lowered)
-            if hits and text.strip():
-                scored.append((hits, rec))
+            if hits:
+                scored.append((hits, rec, text))
 
         scored.sort(key=lambda x: x[0], reverse=True)
-        selected = [rec for _, rec in scored[:top_k]]
+        selected = scored[:top_k]
 
         return [
             {
@@ -71,14 +75,14 @@ class ReviewRetriever:
                 "review_id": self._value_as_text(rec.get("source_record_id")),
                 "restaurant_id": self._value_as_text(rec.get("restaurant_id")),
                 "restaurant_name": self._value_as_text(rec.get("restaurant_name")),
-                "review_text": self._value_as_text(rec.get("review_text")),
+                "review_text": text,
                 "review_rating": self._value_as_text(rec.get("review_rating")),
                 "location": self._value_as_text(rec.get("location")),
                 "cuisines": self._value_as_text(rec.get("cuisines")),
                 "distance": None,
                 "retrieval_mode": "keyword_fallback",
             }
-            for rec in selected
+            for _, rec, text in selected
             if str(rec.get("restaurant_id", "")) == str(restaurant_id)
         ]
 
@@ -103,14 +107,14 @@ class ReviewRetriever:
             except Exception:
                 raw_results = []
 
-        if not raw_results and self._review_positions_by_rid:
-            return self._keyword_retrieve(restaurant_id, query, top_k=top_k)
-
         formatted: list[dict[str, Any]] = []
         for item in raw_results:
             meta = item.get("metadata", {})
             # Defensive check: never return a review from another restaurant
             if meta.get("restaurant_id") != restaurant_id:
+                continue
+            review_text = clean_review_text(item.get("review_text"))
+            if review_text is None:
                 continue
             formatted.append(
                 {
@@ -118,7 +122,7 @@ class ReviewRetriever:
                     "review_id": meta.get("review_id", ""),
                     "restaurant_id": meta.get("restaurant_id", ""),
                     "restaurant_name": meta.get("restaurant_name", ""),
-                    "review_text": item["review_text"],
+                    "review_text": review_text,
                     "review_rating": meta.get("review_rating", ""),
                     "location": meta.get("location", ""),
                     "cuisines": meta.get("cuisines", ""),
@@ -126,6 +130,8 @@ class ReviewRetriever:
                     "retrieval_mode": "semantic_vector",
                 }
             )
+        if not formatted and self._review_positions_by_rid:
+            return self._keyword_retrieve(restaurant_id, query, top_k=top_k)
         return formatted
 
     def retrieve_aspect_reviews(

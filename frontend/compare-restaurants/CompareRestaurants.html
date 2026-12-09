@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurant Comparison — Elite19 – CompareBite</title>
+    <title>Restaurant Comparison — CompareBite</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
         globalThis.tailwind = globalThis.tailwind || {};
@@ -186,7 +186,7 @@
                         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">restaurant</span>
                     </span>
                     <span data-design-text-token="title-md"
-                        class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
+                        class="font-headline text-title-md text-light-on-surface">CompareBite</span>
                 </a>
 
                 <nav aria-label="Main Navigation" class="hidden lg:flex items-center gap-gutter-lg">
@@ -235,6 +235,14 @@
                         rating-led pick appears only when the available evidence supports one.
                     </p>
                 </div>
+
+                <label class="flex max-w-md flex-col gap-gutter-xs">
+                    <span class="font-label text-label-md text-light-on-surface">Area / Locality</span>
+                    <select id="compare-location"
+                        class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                        <option value="">All areas</option>
+                    </select>
+                </label>
 
                 <!-- Restaurant A & B Selectors -->
                 <div class="grid grid-cols-1 gap-gutter-lg md:grid-cols-2">
@@ -361,8 +369,8 @@
             <div
                 class="mx-auto flex max-w-7xl flex-col gap-gutter-md px-gutter-md py-gutter-xl md:flex-row md:items-center md:justify-between md:px-gutter-lg">
                 <div class="flex flex-col gap-gutter-xs">
-                    <span class="font-headline text-title-md text-light-on-surface">Elite19 – CompareBite</span>
-                    <p class="font-body text-body-md text-light-on-surface-variant">Bengaluru uses a Zomato-derived review dataset. Mysuru entries are listing-only; ratings/reviews are unavailable and current availability is unverified. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline hover:text-light-primary">© OpenStreetMap contributors · ODbL 1.0</a>.</p>
+                    <span class="font-headline text-title-md text-light-on-surface">CompareBite</span>
+                    <p class="font-body text-body-md text-light-on-surface-variant">© 2026 CompareBite. Restaurant and review information is provided for informational purposes and may be incomplete or out of date. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline hover:text-light-primary">© OpenStreetMap contributors · ODbL 1.0</a>.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-gutter-lg">
                     <a href="../discover-nearby/DiscoverNearby.html"
@@ -390,6 +398,7 @@
         var restaurantsList = [];
         var restaurantCache = {};
         var searchTimers = { a: null, b: null };
+        var searchRequestSequence = { a: 0, b: 0 };
         var comparisonSequence = 0;
 
         function cacheRestaurants(items) {
@@ -418,10 +427,14 @@
 
         async function searchSelector(side, query) {
             var sel = document.getElementById('select-rest-' + side);
-            var params = new URLSearchParams({ limit: '50' });
+            var location = document.getElementById('compare-location').value;
+            var requestId = ++searchRequestSequence[side];
+            var params = new URLSearchParams({ limit: location ? '10000' : '20000' });
+            if (location) params.set('location', location);
             if (query && query.trim()) params.set('q', query.trim());
             try {
                 var data = await CompareBite.apiGet('/api/restaurants?' + params.toString());
+                if (requestId !== searchRequestSequence[side]) return;
                 var items = data.restaurants || [];
                 cacheRestaurants(items);
                 renderSelectOptions(sel, items, sel.value);
@@ -429,6 +442,7 @@
                     updateHeaderCard(side, restaurantCache[sel.value] || items[0]);
                 }
             } catch (e) {
+                if (requestId !== searchRequestSequence[side]) return;
                 document.getElementById('compare-warning-text').textContent = 'Restaurant search failed: ' + e.message;
                 document.getElementById('compare-warning-banner').classList.remove('hidden');
             }
@@ -693,7 +707,26 @@
 
         document.addEventListener('DOMContentLoaded', async function () {
             try {
-                var data = await CompareBite.apiGet('/api/restaurants?limit=80');
+                var locationData = await CompareBite.apiGet('/api/locations');
+                var locationSelect = document.getElementById('compare-location');
+                var availableLocations = locationData.locations || [];
+                locationSelect.innerHTML = '<option value="">All areas</option>' + availableLocations.map(function (location) {
+                    return '<option value="' + CompareBite.escapeHtml(location) + '">'
+                        + CompareBite.escapeHtml(location) + '</option>';
+                }).join('');
+
+                var requestedLocation = CompareBite.getQueryParam('location') || CompareBite.getStoredLocality();
+                var matchingLocation = availableLocations.find(function (location) {
+                    return location.toLowerCase() === requestedLocation.toLowerCase();
+                });
+                if (matchingLocation) locationSelect.value = matchingLocation;
+                CompareBite.setStoredLocality(locationSelect.value);
+
+                var initialParams = new URLSearchParams({
+                    limit: locationSelect.value ? '10000' : '20000'
+                });
+                if (locationSelect.value) initialParams.set('location', locationSelect.value);
+                var data = await CompareBite.apiGet('/api/restaurants?' + initialParams.toString());
                 restaurantsList = data.restaurants || [];
                 cacheRestaurants(restaurantsList);
 
@@ -717,6 +750,18 @@
                 selA.addEventListener('change', runComparison);
                 selB.addEventListener('change', runComparison);
                 document.getElementById('run-compare-btn').addEventListener('click', runComparison);
+                locationSelect.addEventListener('change', async function () {
+                    CompareBite.setStoredLocality(locationSelect.value);
+                    await Promise.all(['a', 'b'].map(function (side) {
+                        var input = document.getElementById('search-rest-' + side);
+                        return searchSelector(side, input.value);
+                    }));
+                    if (selA.value && selA.value === selB.value && selB.options.length > 1) {
+                        selB.selectedIndex = 1;
+                        updateHeaderCard('b', restaurantCache[selB.value]);
+                    }
+                    runComparison();
+                });
 
                 ['a', 'b'].forEach(function (side) {
                     var inp = document.getElementById('search-rest-' + side);

@@ -1,4 +1,4 @@
-"""FastAPI application entrypoint for Elite19 – CompareBite."""
+"""FastAPI application entrypoint for CompareBite."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from src.api.routes import router
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 app = FastAPI(
-    title="Elite19 – CompareBite API",
+    title="CompareBite API",
     description="Evidence-based restaurant discovery, comparison, drawback analysis, and food leaderboard.",
     version="1.0.0",
 )

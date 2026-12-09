@@ -15,6 +15,8 @@ Open `http://localhost:8000`. Set `GROQ_API_KEY` in the server environment to en
 
 “Use Current Location” asks for browser permission, then sends the coordinates to OpenStreetMap's public Nominatim service to resolve a locality. CompareBite does not save the coordinates, and it cannot calculate exact distances because the restaurant dataset has no coordinates. Users can always enter a locality manually.
 
+Restaurant comparison area options are drawn from both the catalog's `location` and `listed_in_city` fields. Selecting an area lists all matching restaurants from the available datasets.
+
 ## Deploy on Render
 
 The root `render.yaml` defines a free Python web service on the `main` branch. In Render, create a Blueprint from this repository and apply the configuration. The service deploys automatically when new commits are pushed.

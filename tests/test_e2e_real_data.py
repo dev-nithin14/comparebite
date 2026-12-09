@@ -1,12 +1,14 @@
 """End-to-end integration tests against real processed data and frontend static files."""
 
-from fastapi.testclient import TestClient
+import re
 from pathlib import Path
 
 import pandas as pd
+from fastapi.testclient import TestClient
 
 from src.api.main import app
 from src.api.routes import set_context
+from src.data.review_text import clean_review_text
 
 
 def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
@@ -77,11 +79,12 @@ def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
         ("restaurant_a", mane),
         ("restaurant_b", coffee),
     ):
-        source_texts = set(
-            demo_reviews.loc[
+        source_texts = {
+            clean_review_text(text)
+            for text in demo_reviews.loc[
                 demo_reviews["restaurant_id"] == restaurant["restaurant_id"], "review_text"
             ].dropna()
-        )
+        }
         evidence = [
             review
             for dimension in comparison[key]["dimensions"].values()
@@ -98,7 +101,13 @@ def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
 
     det = client.get(f"/api/restaurants/{first['restaurant_id']}")
     assert det.status_code == 200
-    assert det.json()["metadata"]["restaurant_id"] == first["restaurant_id"]
+    details = det.json()
+    assert details["metadata"]["restaurant_id"] == first["restaurant_id"]
+    assert all(not review["review_text"].startswith("RATED") for review in details["reviews"])
+    assert all(
+        not re.search(r"\bf+a{2,}\b", review["review_text"], re.IGNORECASE)
+        for review in details["reviews"]
+    )
 
     # 5. Food Leaderboard on real food_items
     lb = client.get("/api/leaderboard?location=Indiranagar&limit=5")

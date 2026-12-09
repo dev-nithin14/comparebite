@@ -31,11 +31,11 @@ def test_normalize_cuisines():
     assert normalize_cuisines(None) is None
 
 
-def test_parse_reviews_list_preserves_original_text():
-    raw = "[('Rated 4.0', '  Great food &   service!  '), ('Rated 1.0', ''), ('Rated 5.0', 'Loved it')]"
+def test_parse_reviews_list_cleans_rating_prefix_and_noise():
+    raw = "[('Rated 4.0', ' RATED\\n  Great food &   service!  '), ('Rated 1.0', 'faa faaa faaa'), ('Rated 5.0', 'Loved it')]"
     parsed = parse_reviews_list(raw)
     assert len(parsed) == 2
-    assert parsed[0] == ("Rated 4.0", "Great food &   service!")
+    assert parsed[0] == ("Rated 4.0", "Great food & service!")
     assert parsed[1] == ("Rated 5.0", "Loved it")
     assert parse_reviews_list("[]") == []
 

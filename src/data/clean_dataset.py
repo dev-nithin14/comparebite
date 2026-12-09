@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.data.load_dataset import load_zomato_dataset
+from src.data.review_text import clean_review_text
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,7 @@ def make_restaurant_id(name_norm: str, location_norm: str | None) -> str:
 
 
 def parse_reviews_list(raw_reviews: Any) -> list[tuple[str | None, str]]:
-    """Parse stringified reviews_list into (rating_str, original_review_text) pairs."""
+    """Parse stringified reviews_list into (rating_str, cleaned_review_text) pairs."""
     if raw_reviews is None or (isinstance(raw_reviews, float) and np.isnan(raw_reviews)):
         return []
     text = str(raw_reviews).strip()
@@ -97,7 +98,7 @@ def parse_reviews_list(raw_reviews: Any) -> list[tuple[str | None, str]]:
         rating_raw, review_raw = item[0], item[1]
         if review_raw is None:
             continue
-        review_str = str(review_raw).strip()
+        review_str = clean_review_text(review_raw)
         if not review_str:
             continue
         rating_str = str(rating_raw).strip() if rating_raw is not None else None

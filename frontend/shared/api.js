@@ -1,4 +1,4 @@
-/* Shared API & state utilities for Elite19 – CompareBite */
+/* Shared API & state utilities for CompareBite */
 (function (global) {
   'use strict';
 

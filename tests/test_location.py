@@ -86,3 +86,21 @@ def test_mysore_alias_matches_city_listings_without_mysore_road_false_positives(
         "blr_mysore_road"
     ]
     assert {"Mysore", "Mysuru"}.issubset(matcher.list_available_locations())
+
+
+def test_available_locations_include_city_listing_values():
+    restaurants = pd.DataFrame(
+        [
+            {
+                "restaurant_id": "r1",
+                "name": "Mane Thindi",
+                "location": "Jayanagar",
+                "listed_in_city": "Bengaluru Central",
+            },
+        ]
+    )
+    matcher = LocationMatcher(restaurants)
+
+    assert {"Jayanagar", "Bengaluru Central"}.issubset(
+        matcher.list_available_locations()
+    )

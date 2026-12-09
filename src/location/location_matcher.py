@@ -16,12 +16,13 @@ class LocationMatcher:
     def list_available_locations(self) -> list[str]:
         """Return unique dataset localities and recognized city aliases."""
         locations: set[str] = set()
-        if "location" in self.df.columns:
-            locations.update(
-                value.strip()
-                for value in self.df["location"].dropna().astype(str)
-                if value.strip()
-            )
+        for column in ("location", "listed_in_city"):
+            if column in self.df.columns:
+                locations.update(
+                    value.strip()
+                    for value in self.df[column].dropna().astype(str)
+                    if value.strip()
+                )
         if "city_aliases" in self.df.columns:
             for value in self.df["city_aliases"].dropna().astype(str):
                 locations.update(

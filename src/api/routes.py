@@ -1,4 +1,4 @@
-"""FastAPI routes for Elite19 – CompareBite."""
+"""FastAPI routes for CompareBite."""
 
 from __future__ import annotations
 
@@ -284,7 +284,7 @@ def list_locations(ctx: AppContext = Depends(get_context)) -> dict[str, Any]:
 def list_restaurants(
     q: Optional[str] = Query(None, description="Search restaurant name or cuisine"),
     location: Optional[str] = Query(None, description="Filter by locality"),
-    limit: int = Query(30, ge=1, le=200),
+    limit: int = Query(30, ge=1, le=20000),
     ctx: AppContext = Depends(get_context),
 ) -> dict[str, Any]:
     """Search/list restaurants from the cleaned dataset."""

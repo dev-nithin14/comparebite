@@ -15,6 +15,7 @@ from src.api.routes import (
     get_context,
     set_context,
 )
+from src.comparison.comparison_service import ComparisonService
 from src.guardrails.evidence import INSUFFICIENT_WINNER_MSG
 from src.location.location_service import LocationService
 from src.rag.vector_store import ReviewVectorStore
@@ -286,6 +287,10 @@ def test_all_api_endpoints(tmp_path: Path):
         assert rests.status_code == 200
         assert rests.json()["count"] == 1
 
+        all_rests = client.get("/api/restaurants?limit=20000")
+        assert all_rests.status_code == 200
+        assert all_rests.json()["count"] == 3
+
         # 2. Discover (matches, no fabricated distances, and empty results)
         disc = client.get("/api/discover?location=Jayanagar&dietary_preference=vegetarian")
         assert disc.status_code == 200
@@ -406,6 +411,69 @@ def test_assistant_comparison_action_uses_canonical_dataset_ids(tmp_path: Path):
         assert action["type"] == "compare"
         assert action["restaurant_a"]["id"] == "ra"
         assert action["restaurant_b"]["id"] == "rb"
+    finally:
+        set_context(None)
+
+
+def test_assistant_uses_locality_to_disambiguate_comparison_and_reviews(tmp_path: Path):
+    ctx = _setup_test_context(tmp_path)
+    duplicate_restaurants = []
+    for restaurant_id, name, location in (
+        ("jalsa_marathahalli", "Jalsa", "Marathahalli"),
+        ("jalsa_banashankari", "Jalsa", "Banashankari"),
+        ("spice_elephant", "Spice Elephant", "Banashankari"),
+    ):
+        row = ctx.restaurants_df.iloc[0].to_dict()
+        row.update(
+            {
+                "restaurant_id": restaurant_id,
+                "name": name,
+                "name_normalized": name.lower(),
+                "location": location,
+                "listed_in_city": location,
+            }
+        )
+        duplicate_restaurants.append(row)
+    ctx.restaurants_df = pd.concat(
+        [ctx.restaurants_df, pd.DataFrame(duplicate_restaurants)],
+        ignore_index=True,
+    )
+    ctx.comparison_service = ComparisonService(
+        ctx.restaurants_df,
+        ctx.retriever,
+        ctx.llm_client,
+    )
+    ctx.llm_client = _FakeAssistantLLM(
+        '{"intent":"prepare_comparison","restaurant_a":"Jalsa",'
+        '"restaurant_a_location":"Marathahalli","restaurant_b":"Spice Elephant"}'
+    )
+    set_context(ctx)
+
+    try:
+        client = TestClient(app)
+        comparison = client.post(
+            "/api/assistant",
+            json={"message": "Compare the Jalsa in Marathahalli and Spice Elephant"},
+        )
+
+        assert comparison.status_code == 200
+        action = comparison.json()["action"]
+        assert action["restaurant_a"]["id"] == "jalsa_marathahalli"
+        assert action["restaurant_b"]["id"] == "spice_elephant"
+
+        ctx.llm_client.plan = (
+            '{"intent":"review_question","restaurant_name":"Jalsa",'
+            '"restaurant_location":"Marathahalli","question":"How is the service?"}'
+        )
+        review_answer = client.post(
+            "/api/assistant",
+            json={"message": "How is service at Jalsa in Marathahalli?"},
+        )
+
+        assert review_answer.status_code == 200
+        assert review_answer.json()["kind"] == "answer"
+        assert "multiple possible matches" not in review_answer.json()["message"].lower()
+        assert "Jalsa" in review_answer.json()["message"]
     finally:
         set_context(None)
 
