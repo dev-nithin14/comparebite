@@ -254,6 +254,7 @@
                                 class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-lg pointer-events-none">search</span>
                             <input id="discover-search" type="search" placeholder="Search Masala Dosa, Biryani, Jalsa..."
                                 class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                            <div id="discover-search-options" class="cb-autocomplete-menu" hidden></div>
                         </div>
                     </label>
 
@@ -262,9 +263,9 @@
                         <div class="relative flex items-center">
                             <span aria-hidden="true"
                                 class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-lg pointer-events-none">location_city</span>
-                            <input id="discover-location" list="discover-locality-list" type="text" value="Indiranagar" placeholder="Enter locality manually..."
+                            <input id="discover-location" type="text" value="Indiranagar" placeholder="Enter locality manually..."
                                 class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-                            <datalist id="discover-locality-list"></datalist>
+                            <div id="discover-location-options" class="cb-autocomplete-menu" hidden></div>
                         </div>
                     </label>
 
@@ -493,6 +494,9 @@
     <script>
         var selectedDietary = '';
         var debounceTimer = null;
+        var discoverRequestId = 0;
+        var discoverSearchAutocomplete;
+        var discoverLocationAutocomplete;
 
         function toggleStateView(mode) {
             var ids = ['results', 'loading', 'empty', 'error'];
@@ -535,6 +539,7 @@
             CompareBite.getCurrentLocality().then(function (locality) {
                 var locInput = document.getElementById('discover-location');
                 if (locInput) locInput.value = locality;
+                if (discoverLocationAutocomplete) discoverLocationAutocomplete.hide();
                 CompareBite.setStoredLocality(locality);
                 document.getElementById('discover-subtitle').textContent =
                     'Showing locality-based dataset matches near ' + locality + '. Exact distances are unavailable.';
@@ -608,6 +613,7 @@
         }
 
         async function fetchDiscoverResults() {
+            var requestId = ++discoverRequestId;
             var q = (document.getElementById('discover-search').value || '').trim();
             var loc = (document.getElementById('discover-location').value || '').trim();
             var cuisine = document.getElementById('discover-cuisine').value;
@@ -637,8 +643,25 @@
 
             try {
                 var data = await CompareBite.apiGet('/api/discover?' + params.toString());
+                if (requestId !== discoverRequestId) return;
                 document.getElementById('discover-subtitle').textContent = data.note;
                 document.getElementById('discover-count-badge').textContent = data.count + ' match(es)';
+                var suggestionOptions = q.length >= 2
+                    ? (data.recommendations || []).map(function (restaurant) {
+                        return {
+                            value: restaurant.name,
+                            label: restaurant.name,
+                            detail: [restaurant.location, restaurant.cuisines].filter(Boolean).join(' · '),
+                        };
+                    })
+                    : [];
+                if (suggestionOptions.length) {
+                    discoverSearchAutocomplete.setOptions(suggestionOptions, false);
+                } else if (q.length >= 2) {
+                    discoverSearchAutocomplete.showMessage('No matching restaurants yet. You can still search this term.');
+                } else {
+                    discoverSearchAutocomplete.setOptions([]);
+                }
                 if (!data.recommendations || data.recommendations.length === 0) {
                     document.getElementById('empty-results-message').textContent = data.note;
                     toggleStateView('empty');
@@ -647,8 +670,10 @@
                 renderCards(data.recommendations);
                 toggleStateView('results');
             } catch (err) {
+                if (requestId !== discoverRequestId) return;
                 document.getElementById('state-error-title').textContent = 'Could Not Load Restaurants';
                 document.getElementById('state-error-message').textContent = err.message || 'Please check that the FastAPI server is running.';
+                discoverSearchAutocomplete.showMessage('Restaurant suggestions are unavailable. You can still search this term.');
                 toggleStateView('error');
             }
         }
@@ -720,9 +745,27 @@
         document.addEventListener('DOMContentLoaded', function () {
             var qParam = CompareBite.getQueryParam('q');
             var locParam = CompareBite.getQueryParam('location');
+            var searchInput = document.getElementById('discover-search');
+            var locationInput = document.getElementById('discover-location');
             if (qParam) document.getElementById('discover-search').value = qParam;
-            if (locParam !== null) document.getElementById('discover-location').value = locParam;
-            else document.getElementById('discover-location').value = CompareBite.getStoredLocality();
+            if (locParam !== null) locationInput.value = locParam;
+            else locationInput.value = CompareBite.getStoredLocality();
+            discoverSearchAutocomplete = CompareBite.createAutocomplete(
+                searchInput,
+                document.getElementById('discover-search-options'),
+                function () { fetchDiscoverResults(); },
+                'No matching restaurants. You can still search this term.'
+            );
+            discoverLocationAutocomplete = CompareBite.createAutocomplete(
+                locationInput,
+                document.getElementById('discover-location-options'),
+                function (option) {
+                    CompareBite.setStoredLocality(option.value);
+                    fetchDiscoverResults();
+                },
+                'No matching areas. You can still enter a locality.',
+                true
+            );
             setSelectFromQuery('discover-cuisine', 'cuisine');
             setSelectFromQuery('discover-food-item', 'food_item');
             setSelectFromQuery('discover-meal', 'meal_type');
@@ -773,12 +816,18 @@
             });
 
             CompareBite.apiGet('/api/locations').then(function (data) {
-                var dl = document.getElementById('discover-locality-list');
-                if (!dl || !data.locations) return;
-                dl.innerHTML = data.locations.map(function (loc) {
-                    return '<option value="' + CompareBite.escapeHtml(loc) + '"></option>';
-                }).join('');
-            }).catch(function () {});
+                if (!Array.isArray(data.locations) || !data.locations.length) {
+                    discoverLocationAutocomplete.showMessage('Area options are unavailable. You can still enter a locality.');
+                    return;
+                }
+                discoverLocationAutocomplete.setOptions(data.locations.map(function (loc) {
+                    return { value: loc, label: loc, detail: 'Available area' };
+                }));
+            }).catch(function (error) {
+                discoverLocationAutocomplete.showMessage(
+                    'Could not load area options: ' + error.message + '. You can still enter a locality.'
+                );
+            });
 
             fetchDiscoverResults();
         });

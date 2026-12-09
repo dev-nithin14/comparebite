@@ -143,6 +143,150 @@
     if (el) el.textContent = text;
   }
 
+  function createAutocomplete(input, menu, onSelect, emptyMessage, showAllOnFocus) {
+    var options = [];
+    var filterOptions = true;
+    var message = '';
+    var showAll = false;
+
+    function hide() {
+      menu.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+    }
+
+    function render() {
+      menu.textContent = '';
+      var query = input.value.trim().toLowerCase();
+      var visibleOptions = filterOptions && query && !showAll
+        ? options.filter(function (option) {
+          return (option.label + ' ' + option.detail).toLowerCase().indexOf(query) !== -1;
+        })
+        : options;
+
+      if (message) {
+        var messageEl = document.createElement('div');
+        messageEl.className = 'cb-autocomplete-message';
+        messageEl.setAttribute('role', 'status');
+        messageEl.textContent = message;
+        menu.appendChild(messageEl);
+      } else if (!visibleOptions.length) {
+        if (emptyMessage && options.length) {
+          var emptyEl = document.createElement('div');
+          emptyEl.className = 'cb-autocomplete-message';
+          emptyEl.setAttribute('role', 'status');
+          emptyEl.textContent = emptyMessage;
+          menu.appendChild(emptyEl);
+        } else {
+          hide();
+          return;
+        }
+      } else {
+        visibleOptions.forEach(function (option) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'cb-autocomplete-option';
+          button.setAttribute('role', 'option');
+          button.setAttribute('aria-selected', 'false');
+
+          var label = document.createElement('span');
+          label.className = 'cb-autocomplete-label';
+          label.textContent = option.label;
+          button.appendChild(label);
+
+          if (option.detail) {
+            var detail = document.createElement('span');
+            detail.className = 'cb-autocomplete-detail';
+            detail.textContent = option.detail;
+            button.appendChild(detail);
+          }
+
+          button.addEventListener('click', function () {
+            input.value = option.value;
+            hide();
+            input.focus();
+            hide();
+            onSelect(option);
+          });
+          menu.appendChild(button);
+        });
+      }
+
+      menu.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-haspopup', 'listbox');
+    input.setAttribute('aria-controls', menu.id);
+    input.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('role', 'listbox');
+
+    input.addEventListener('focus', function () {
+      showAll = !!showAllOnFocus;
+      render();
+    });
+    input.addEventListener('input', function () {
+      showAll = false;
+      render();
+    });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        hide();
+      } else if (event.key === 'ArrowDown' && !menu.hidden) {
+        var firstOption = menu.querySelector('.cb-autocomplete-option');
+        if (firstOption) {
+          event.preventDefault();
+          firstOption.focus();
+        }
+      }
+    });
+    menu.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        hide();
+        input.focus();
+        return;
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+
+      var buttons = Array.from(menu.querySelectorAll('.cb-autocomplete-option'));
+      var currentIndex = buttons.indexOf(document.activeElement);
+      var nextIndex = event.key === 'ArrowDown'
+        ? Math.min(currentIndex + 1, buttons.length - 1)
+        : Math.max(currentIndex - 1, 0);
+      if (buttons[nextIndex]) {
+        event.preventDefault();
+        buttons[nextIndex].focus();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!input.contains(event.target) && !menu.contains(event.target)) hide();
+    });
+
+    return {
+      setOptions: function (items, shouldFilter) {
+        options = (items || []).map(function (item) {
+          return {
+            value: String(item.value || ''),
+            label: String(item.label || item.value || ''),
+            detail: String(item.detail || ''),
+          };
+        });
+        filterOptions = shouldFilter !== false;
+        message = '';
+        if (document.activeElement === input) render();
+        else hide();
+      },
+      showMessage: function (text) {
+        options = [];
+        message = String(text || '');
+        if (document.activeElement === input) render();
+        else hide();
+      },
+      hide: hide,
+    };
+  }
+
   function getComparePair() {
     try {
       var raw = localStorage.getItem('cb_compare_pair');
@@ -329,5 +473,6 @@
     formatRating: formatRating,
     getFoodImage: getFoodImage,
     getCurrentLocality: getCurrentLocality,
+    createAutocomplete: createAutocomplete,
   };
 })(window);

@@ -280,6 +280,7 @@
                                             class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-lg pointer-events-none">search</span>
                                         <input id="home-search-input" name="q" type="search" placeholder="e.g., Masala Dosa, Jalsa..."
                                             class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                                        <div id="home-search-options" class="cb-autocomplete-menu" hidden></div>
                                     </div>
                                 </label>
 
@@ -290,10 +291,10 @@
                                     <div class="relative flex items-center">
                                         <span aria-hidden="true"
                                             class="material-symbols-outlined absolute left-gutter-md text-light-on-surface-variant text-title-lg pointer-events-none">location_on</span>
-                                        <input id="home-location-input" name="location" list="home-locality-list" type="text" value="Indiranagar"
+                                        <input id="home-location-input" name="location" type="text" value="Indiranagar"
                                             placeholder="Mysore / Mysuru or Bengaluru area..."
                                             class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-                                        <datalist id="home-locality-list"></datalist>
+                                        <div id="home-location-options" class="cb-autocomplete-menu" hidden></div>
                                     </div>
                                 </label>
                             </div>
@@ -562,10 +563,16 @@
     <script src="../shared/api.js"></script>
     <script src="../shared/assistant.js"></script>
     <script>
+        var homeSearchAutocomplete;
+        var homeLocationAutocomplete;
+        var homeSearchTimer = null;
+        var homeSearchRequestId = 0;
+
         function requestLocationPermission() {
             var banner = document.getElementById('location-permission-banner');
             if (banner) banner.classList.remove('hidden');
         }
+
         function confirmLocationAccess(allowed) {
             var banner = document.getElementById('location-permission-banner');
             var locInput = document.getElementById('home-location-input');
@@ -582,6 +589,7 @@
                     locInput.value = locality;
                     locInput.focus();
                 }
+                if (homeLocationAutocomplete) homeLocationAutocomplete.hide();
                 CompareBite.setStoredLocality(locality);
                 var summary = document.getElementById('home-dataset-summary');
                 if (summary) summary.textContent = 'Showing dataset matches near ' + locality + '. Exact distances are unavailable.';
@@ -592,10 +600,59 @@
             });
         }
 
+        function scheduleHomeSearchSuggestions() {
+            clearTimeout(homeSearchTimer);
+            var input = document.getElementById('home-search-input');
+            var location = document.getElementById('home-location-input');
+            var query = input ? input.value.trim() : '';
+            var requestId = ++homeSearchRequestId;
+            if (homeSearchAutocomplete) homeSearchAutocomplete.hide();
+            if (query.length < 2) return;
+
+            homeSearchTimer = setTimeout(async function () {
+                var params = new URLSearchParams({ q: query, limit: '8' });
+                if (location && location.value.trim()) params.set('location', location.value.trim());
+                try {
+                    var data = await CompareBite.apiGet('/api/discover?' + params.toString());
+                    if (requestId !== homeSearchRequestId || input.value.trim() !== query) return;
+                    var options = (data.recommendations || []).map(function (restaurant) {
+                        return {
+                            value: restaurant.name,
+                            label: restaurant.name,
+                            detail: [restaurant.location, restaurant.cuisines].filter(Boolean).join(' · '),
+                        };
+                    });
+                    if (options.length) homeSearchAutocomplete.setOptions(options, false);
+                    else homeSearchAutocomplete.showMessage('No matching restaurants yet. You can still search this term.');
+                } catch (error) {
+                    if (requestId === homeSearchRequestId) {
+                        homeSearchAutocomplete.showMessage(
+                            'Could not load restaurant suggestions: ' + error.message + '. You can still search this term.'
+                        );
+                    }
+                }
+            }, 250);
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
             var locInput = document.getElementById('home-location-input');
-            var storedLoc = CompareBite.getStoredLocality();
-            if (locInput && storedLoc) locInput.value = storedLoc;
+            var searchInput = document.getElementById('home-search-input');
+            homeSearchAutocomplete = CompareBite.createAutocomplete(
+                searchInput,
+                document.getElementById('home-search-options'),
+                function () {},
+                'No matching restaurants. You can still search this term.'
+            );
+            homeLocationAutocomplete = CompareBite.createAutocomplete(
+                locInput,
+                document.getElementById('home-location-options'),
+                function (option) {
+                    CompareBite.setStoredLocality(option.value);
+                },
+                'No matching areas. You can still enter a locality.',
+                true
+            );
+            searchInput.addEventListener('input', scheduleHomeSearchSuggestions);
 
             var form = document.getElementById('home-search-form');
             if (form) {
@@ -621,12 +678,20 @@
             });
 
             CompareBite.apiGet('/api/locations').then(function (data) {
-                var dl = document.getElementById('home-locality-list');
-                if (!dl || !data.locations) return;
-                dl.innerHTML = data.locations.map(function (loc) {
-                    return '<option value="' + CompareBite.escapeHtml(loc) + '"></option>';
-                }).join('');
-            }).catch(function () {});
+                if (!Array.isArray(data.locations) || !data.locations.length) {
+                    homeLocationAutocomplete.showMessage('Area options are unavailable. You can still enter a locality.');
+                    return;
+                }
+                homeLocationAutocomplete.setOptions(data.locations.map(function (loc) {
+                    return { value: loc, label: loc, detail: 'Available area' };
+                }));
+                var storedLoc = CompareBite.getStoredLocality();
+                if (locInput && storedLoc) locInput.value = storedLoc;
+            }).catch(function (error) {
+                homeLocationAutocomplete.showMessage(
+                    'Could not load area options: ' + error.message + '. You can still enter a locality.'
+                );
+            });
         });
     </script>
 

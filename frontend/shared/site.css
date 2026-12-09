@@ -58,6 +58,65 @@ header {
   backdrop-filter: blur(16px);
 }
 
+.cb-autocomplete-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  left: 0;
+  max-height: min(18rem, 55vh);
+  overflow-y: auto;
+  border: 1px solid var(--cb-line);
+  border-radius: 12px;
+  background: var(--cb-paper);
+  box-shadow: 0 16px 34px rgba(67, 39, 20, 0.16);
+  overscroll-behavior: contain;
+}
+
+.cb-autocomplete-menu[hidden] {
+  display: none;
+}
+
+.cb-autocomplete-option {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.12rem;
+  padding: 0.58rem 0.8rem;
+  border: 0;
+  color: var(--cb-ink);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cb-autocomplete-option + .cb-autocomplete-option {
+  border-top: 1px solid var(--cb-line);
+}
+
+.cb-autocomplete-option:hover,
+.cb-autocomplete-option:focus-visible {
+  outline: none;
+  background: #fff1df;
+}
+
+.cb-autocomplete-label {
+  font-weight: 650;
+}
+
+.cb-autocomplete-detail,
+.cb-autocomplete-message {
+  color: var(--cb-muted);
+  font-size: 0.82rem;
+}
+
+.cb-autocomplete-message {
+  padding: 0.8rem;
+}
+
 .cb-mobile-menu-toggle,
 .cb-mobile-nav-drawer {
   display: none;
