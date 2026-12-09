@@ -118,7 +118,7 @@ def test_exact_locality_does_not_include_other_areas_from_address_text():
             {
                 "restaurant_id": "outer_road",
                 "location": "Outer Ring Road",
-                "listed_in_city": "Bengaluru",
+                "listed_in_city": "Indiranagar",
                 "address": "Near Indiranagar Metro Station",
             },
         ]

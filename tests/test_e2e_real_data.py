@@ -34,6 +34,13 @@ def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
         restaurant["location"] == "Indiranagar"
         for restaurant in d["recommendations"]
     )
+    indiranagar_list = client.get(
+        "/api/restaurants?location=Indiranagar&limit=20000"
+    ).json()
+    assert all(
+        restaurant["location"] == "Indiranagar"
+        for restaurant in indiranagar_list["restaurants"]
+    )
     first = d["recommendations"][0]
     second = d["recommendations"][1]
 

@@ -8,7 +8,7 @@ from src.guardrails.location_privacy import sanitize_location_input
 
 
 class LocationMatcher:
-    """Matches exact locality/city values before falling back to address text."""
+    """Matches exact locality first, then city, before falling back to address text."""
 
     def __init__(self, restaurants_df: pd.DataFrame) -> None:
         self.df = restaurants_df
@@ -53,13 +53,12 @@ class LocationMatcher:
                     )
                 return self.df[mask].copy()
 
-            exact_mask = pd.Series(False, index=self.df.index)
             for col in ("location", "listed_in_city"):
                 if col in self.df.columns:
                     values = self.df[col].fillna("").astype(str).str.strip().str.lower()
-                    exact_mask |= values.eq(q)
-            if exact_mask.any():
-                return self.df[exact_mask].copy()
+                    exact_matches = values.eq(q)
+                    if exact_matches.any():
+                        return self.df[exact_matches].copy()
 
             if "address" in self.df.columns:
                 address_matches = self.df["address"].fillna("").astype(str).str.lower().str.contains(
