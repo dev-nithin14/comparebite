@@ -432,8 +432,8 @@
                             aria-hidden="true">search_off</span>
                         <h3 class="font-headline text-headline-md text-light-on-surface">No matching restaurants found
                         </h3>
-                        <p class="font-body text-body-md text-light-on-surface-variant max-w-md">
-                            No restaurants in the available city listings matched your current filters in Indiranagar.
+                        <p id="empty-results-message" class="font-body text-body-md text-light-on-surface-variant max-w-md">
+                            No restaurants matched the selected area and filters.
                         </p>
                         <button type="button" id="clear-filters-btn"
                             class="rounded bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary">Clear
@@ -640,6 +640,7 @@
                 document.getElementById('discover-subtitle').textContent = data.note;
                 document.getElementById('discover-count-badge').textContent = data.count + ' match(es)';
                 if (!data.recommendations || data.recommendations.length === 0) {
+                    document.getElementById('empty-results-message').textContent = data.note;
                     toggleStateView('empty');
                     return;
                 }

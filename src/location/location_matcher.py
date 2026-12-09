@@ -8,7 +8,7 @@ from src.guardrails.location_privacy import sanitize_location_input
 
 
 class LocationMatcher:
-    """Matches restaurants by locality, city, or address in the cleaned dataset."""
+    """Matches exact locality/city values before falling back to address text."""
 
     def __init__(self, restaurants_df: pd.DataFrame) -> None:
         self.df = restaurants_df
@@ -40,8 +40,8 @@ class LocationMatcher:
 
         def _filter_term(term: str) -> pd.DataFrame:
             q = term.strip().lower()
-            mask = pd.Series(False, index=self.df.index)
             if q in {"mysore", "mysuru"}:
+                mask = pd.Series(False, index=self.df.index)
                 if "listed_in_city" in self.df.columns:
                     city_names = self.df["listed_in_city"].fillna("").astype(str).str.strip().str.lower()
                     mask = mask | city_names.isin({"mysore", "mysuru"})
@@ -53,10 +53,21 @@ class LocationMatcher:
                     )
                 return self.df[mask].copy()
 
-            for col in ["location", "listed_in_city", "address", "city_aliases"]:
+            exact_mask = pd.Series(False, index=self.df.index)
+            for col in ("location", "listed_in_city"):
                 if col in self.df.columns:
-                    mask = mask | self.df[col].fillna("").astype(str).str.lower().str.contains(q, regex=False)
-            return self.df[mask].copy()
+                    values = self.df[col].fillna("").astype(str).str.strip().str.lower()
+                    exact_mask |= values.eq(q)
+            if exact_mask.any():
+                return self.df[exact_mask].copy()
+
+            if "address" in self.df.columns:
+                address_matches = self.df["address"].fillna("").astype(str).str.lower().str.contains(
+                    q,
+                    regex=False,
+                )
+                return self.df[address_matches].copy()
+            return self.df.iloc[0:0].copy()
 
         matched = _filter_term(cleaned)
         if matched.empty and "," in cleaned:

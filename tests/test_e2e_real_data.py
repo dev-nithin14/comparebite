@@ -30,6 +30,10 @@ def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
     d = disc.json()
     assert d["distance_available"] is False
     assert d["count"] == 5
+    assert all(
+        restaurant["location"] == "Indiranagar"
+        for restaurant in d["recommendations"]
+    )
     first = d["recommendations"][0]
     second = d["recommendations"][1]
 

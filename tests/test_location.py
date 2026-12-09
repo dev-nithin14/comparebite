@@ -104,3 +104,27 @@ def test_available_locations_include_city_listing_values():
     assert {"Jayanagar", "Bengaluru Central"}.issubset(
         matcher.list_available_locations()
     )
+
+
+def test_exact_locality_does_not_include_other_areas_from_address_text():
+    restaurants = pd.DataFrame(
+        [
+            {
+                "restaurant_id": "indiranagar",
+                "location": "Indiranagar",
+                "listed_in_city": "Indiranagar",
+                "address": "100 Feet Road, Indiranagar",
+            },
+            {
+                "restaurant_id": "outer_road",
+                "location": "Outer Ring Road",
+                "listed_in_city": "Bengaluru",
+                "address": "Near Indiranagar Metro Station",
+            },
+        ]
+    )
+    matcher = LocationMatcher(restaurants)
+
+    matches = matcher.match_by_locality("Indiranagar")
+
+    assert matches["restaurant_id"].tolist() == ["indiranagar"]
