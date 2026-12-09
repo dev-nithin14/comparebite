@@ -262,6 +262,9 @@
     document.addEventListener('click', function (event) {
       if (!input.contains(event.target) && !menu.contains(event.target)) hide();
     });
+    document.addEventListener('focusin', function (event) {
+      if (!input.contains(event.target) && !menu.contains(event.target)) hide();
+    });
 
     return {
       setOptions: function (items, shouldFilter) {
