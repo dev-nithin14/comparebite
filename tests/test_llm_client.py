@@ -61,4 +61,5 @@ def test_llm_client_json_mode_requests_structured_output():
     client = GroqLLMClient(client=fake_groq)
 
     assert client.generate_json("plan this", "system rules") == '{"intent":"system_help"}'
+    assert captured["model"] == "openai/gpt-oss-20b"
     assert captured["response_format"] == {"type": "json_object"}

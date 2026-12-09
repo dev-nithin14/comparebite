@@ -14,7 +14,7 @@ from src.llm.prompts import SYSTEM_PROMPT
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "llama-3.1-8b-instant"
+DEFAULT_MODEL = "openai/gpt-oss-20b"
 
 
 class LLMClientError(RuntimeError):
