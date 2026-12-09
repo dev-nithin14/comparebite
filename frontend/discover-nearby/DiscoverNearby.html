@@ -529,29 +529,21 @@
         }
 
         function detectUserLocation() {
-            if (!navigator.geolocation) {
-                document.getElementById('state-error-title').textContent = 'Location Unavailable';
-                document.getElementById('state-error-message').textContent = 'Geolocation is not supported by your browser. Enter a locality manually.';
-                toggleStateView('error');
+            if (!window.confirm('Your coordinates will be sent to OpenStreetMap to find a nearby locality. CompareBite will not save them. Continue?')) {
                 return;
             }
-            navigator.geolocation.getCurrentPosition(
-                function () {
-                    // Privacy: do not store coordinates; prompt user to confirm dataset locality
-                    var locInput = document.getElementById('discover-location');
-                    document.getElementById('discover-subtitle').textContent =
-                        'Location permission granted. Coordinates are not stored—showing locality-based dataset matches.';
-                    if (locInput) locInput.focus();
-                    fetchDiscoverResults();
-                },
-                function () {
-                    document.getElementById('state-error-title').textContent = 'Location Permission Denied';
-                    document.getElementById('state-error-message').textContent =
-                        'Browser location access was declined. Enter your locality or area manually in the search bar above to browse nearby restaurants.';
-                    toggleStateView('error');
-                },
-                { timeout: 6000 }
-            );
+            CompareBite.getCurrentLocality().then(function (locality) {
+                var locInput = document.getElementById('discover-location');
+                if (locInput) locInput.value = locality;
+                CompareBite.setStoredLocality(locality);
+                document.getElementById('discover-subtitle').textContent =
+                    'Showing locality-based dataset matches near ' + locality + '. Exact distances are unavailable.';
+                fetchDiscoverResults();
+            }).catch(function (error) {
+                document.getElementById('state-error-title').textContent = 'Location Unavailable';
+                document.getElementById('state-error-message').textContent = error.message;
+                toggleStateView('error');
+            });
         }
 
         function renderCards(items) {

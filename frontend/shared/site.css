@@ -58,6 +58,50 @@ header {
   backdrop-filter: blur(16px);
 }
 
+.cb-mobile-menu-toggle,
+.cb-mobile-nav-drawer {
+  display: none;
+}
+
+.cb-mobile-menu-toggle {
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cb-line);
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--cb-ink);
+  background: var(--cb-paper);
+}
+
+.cb-mobile-nav-drawer {
+  border-top: 1px solid var(--cb-line);
+  padding: 8px 16px;
+  background: var(--cb-paper);
+}
+
+.cb-mobile-nav-drawer a {
+  display: block;
+  padding: 8px 0;
+  color: var(--cb-ink);
+  font-weight: 600;
+}
+
+.cb-mobile-nav-drawer a:hover {
+  color: var(--cb-orange);
+}
+
+@media (max-width: 1023px) {
+  .cb-mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  .cb-mobile-nav-drawer:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
 header a,
 button,
 input,

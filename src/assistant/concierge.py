@@ -42,7 +42,7 @@ COMPAREBITE_KNOWLEDGE = """CompareBite system guide:
 - Home shows dataset readiness; Discover searches restaurant, cuisine, or dish and filters by locality, dietary evidence, cuisine, meal/type, rating, and budget.
 - Compare shows restaurant metadata and retrieved review evidence for food, service, ambience, and value; recommendations are gated by evidence and dataset ratings.
 - Food Leaderboard ranks dish mentions in the dataset, not sales. Drawbacks & Reviews reports customer statements, not independently verified facts. Restaurant Details links to reviews and comparisons.
-- The app does not calculate distance or use a user's precise location. Users choose a dataset locality manually.
+- With user permission, current location is sent to OpenStreetMap to resolve a locality; coordinates are not stored by CompareBite. The app does not calculate distance.
 - Ratings and costs are dataset values. Costs are approximate for two people. Retrieved reviews are a limited, potentially incomplete sample; report insufficient evidence rather than inventing facts.
 - Reviews may use semantic retrieval when a vector index exists or keyword fallback against bundled dataset reviews. The app identifies the retrieval mode.
 - Supported safe assistant tools are restaurant search, preparation of a comparison using canonical dataset restaurant IDs, and retrieval of restaurant-specific reviews. No arbitrary code, filesystem, network browsing, booking, payment, or data modification tools exist.

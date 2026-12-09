@@ -13,11 +13,13 @@ python -m uvicorn src.api.main:app --reload
 
 Open `http://localhost:8000`. Set `GROQ_API_KEY` in the server environment to enable generated comparison summaries and the AI restaurant guide. The guide can search the bundled restaurant data, answer questions using retrieved reviews, explain app features, and prepare a comparison or filtered search for you to open. It does not book, pay, or change data. Without the key, the guide reports that it is unavailable; existing dataset-backed features continue to work.
 
+“Use Current Location” asks for browser permission, then sends the coordinates to OpenStreetMap's public Nominatim service to resolve a locality. CompareBite does not save the coordinates, and it cannot calculate exact distances because the restaurant dataset has no coordinates. Users can always enter a locality manually.
+
 ## Deploy on Render
 
 The root `render.yaml` defines a free Python web service on the `main` branch. In Render, create a Blueprint from this repository and apply the configuration. The service deploys automatically when new commits are pushed.
 
-The free service sleeps after inactivity and has an ephemeral filesystem. The deployment disables ChromaDB because its generated index is not stored in the repository; review features use the included data with keyword-based retrieval instead. To enable LLM summaries and the AI restaurant guide, add `GROQ_API_KEY` as a secret environment variable in the Render service settings. Never put the key in frontend code or commit it to the repository.
+The free service sleeps after inactivity and has an ephemeral filesystem. The deployment disables ChromaDB because its generated index is not stored in the repository; review features use the included data with keyword-based retrieval instead. The Render Blueprint declares `GROQ_API_KEY` as a non-synced secret; provide a key from your Groq account in Render's environment settings to enable LLM summaries and the AI restaurant guide. Never put the key in frontend code or commit it to the repository.
 
 ## Dataset notes
 

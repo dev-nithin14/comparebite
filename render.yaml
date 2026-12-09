@@ -10,3 +10,5 @@ services:
     envVars:
       - key: ENABLE_VECTOR_STORE
         value: "false"
+      - key: GROQ_API_KEY
+        sync: false

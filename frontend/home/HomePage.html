@@ -232,8 +232,8 @@
                 class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm md:px-gutter-lg">
                 <div class="flex items-center gap-gutter-sm">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">share_location</span>
-                    <p class="font-body text-body-md">Allow CompareBite to access your current location to match nearby
-                        localities? If you decline, you can enter an area manually.</p>
+                    <p class="font-body text-body-md">Your coordinates will be sent to OpenStreetMap to find a nearby
+                        locality and will not be saved by CompareBite. If you decline, enter an area manually.</p>
                 </div>
                 <div class="flex items-center gap-gutter-sm">
                     <button type="button" onclick="confirmLocationAccess(true)"
@@ -577,28 +577,19 @@
                 }
                 return;
             }
-            if (!navigator.geolocation) {
+            CompareBite.getCurrentLocality().then(function (locality) {
+                if (locInput) {
+                    locInput.value = locality;
+                    locInput.focus();
+                }
+                CompareBite.setStoredLocality(locality);
+                var summary = document.getElementById('home-dataset-summary');
+                if (summary) summary.textContent = 'Showing dataset matches near ' + locality + '. Exact distances are unavailable.';
+            }).catch(function (error) {
+                var summary = document.getElementById('home-dataset-summary');
+                if (summary) summary.textContent = error.message;
                 if (locInput) locInput.focus();
-                return;
-            }
-            // Request browser permission once without persisting coordinates
-            navigator.geolocation.getCurrentPosition(
-                function () {
-                    var summary = document.getElementById('home-dataset-summary');
-                    if (summary) {
-                        summary.textContent = 'Location permission granted. Exact coordinates are not stored—select or enter a dataset locality.';
-                    }
-                    if (locInput) locInput.focus();
-                },
-                function () {
-                    if (locInput) {
-                        locInput.value = '';
-                        locInput.placeholder = 'Location denied — enter locality manually';
-                        locInput.focus();
-                    }
-                },
-                { timeout: 6000 }
-            );
+            });
         }
 
         document.addEventListener('DOMContentLoaded', function () {

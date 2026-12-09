@@ -199,36 +199,110 @@
     return Number(rate).toFixed(1);
   }
 
+  function getCurrentLocality() {
+    return new Promise(function (resolve, reject) {
+      if (!navigator.geolocation) {
+        reject(new Error('Location is unavailable. Use a secure HTTPS connection or enter a locality manually.'));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async function (position) {
+          try {
+            var params = new URLSearchParams({
+              format: 'jsonv2',
+              lat: String(position.coords.latitude),
+              lon: String(position.coords.longitude),
+              zoom: '16',
+              addressdetails: '1',
+            });
+            var response;
+            try {
+              response = await fetch('https://nominatim.openstreetmap.org/reverse?' + params.toString(), {
+                headers: { 'Accept-Language': 'en' },
+                referrerPolicy: 'strict-origin-when-cross-origin',
+              });
+            } catch (error) {
+              throw new Error('Could not reach OpenStreetMap. Enter a locality manually.');
+            }
+            if (!response.ok) {
+              throw new Error('OpenStreetMap could not look up this location. Enter a locality manually.');
+            }
+
+            var result = await response.json();
+            var address = result && result.address;
+            var locality = address && (
+              address.neighbourhood
+              || address.suburb
+              || address.quarter
+              || address.city_district
+              || address.residential
+              || address.town
+              || address.city
+              || address.village
+              || address.municipality
+            );
+            if (typeof locality !== 'string' || !locality.trim()) {
+              throw new Error('No nearby locality was found. Enter a locality manually.');
+            }
+            resolve(locality.trim());
+          } catch (error) {
+            reject(error);
+          }
+        },
+        function (error) {
+          var message = error && error.code === 1
+            ? 'Location permission was denied. Enter a locality manually.'
+            : error && error.code === 3
+              ? 'Location lookup timed out. Try again or enter a locality manually.'
+              : 'Unable to get your location. Enter a locality manually.';
+          reject(new Error(message));
+        },
+        { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
+      );
+    });
+  }
+
   function attachMobileNav() {
     var header = document.querySelector('header');
     if (!header) return;
     var nav = header.querySelector('nav');
     if (!nav) return;
 
-    // Ensure mobile navigation menu button exists for small screens
     var existingBtn = document.getElementById('mobile-menu-toggle');
     if (existingBtn) return;
 
-    var rightBox = header.querySelector('.flex.items-center.gap-gutter-sm');
+    var rightBox = header.querySelector('div.flex.items-center.gap-gutter-sm');
     if (!rightBox) return;
 
     var btn = document.createElement('button');
     btn.id = 'mobile-menu-toggle';
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Toggle navigation');
-    btn.className = 'lg:hidden inline-flex items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xs text-light-on-surface';
+    btn.setAttribute('aria-controls', 'mobile-nav-drawer');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.className = 'cb-mobile-menu-toggle';
     btn.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>';
 
     var drawer = document.createElement('nav');
     drawer.id = 'mobile-nav-drawer';
-    drawer.className = 'hidden lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs';
+    drawer.className = 'cb-mobile-nav-drawer';
+    drawer.hidden = true;
     drawer.innerHTML = nav.innerHTML;
     drawer.querySelectorAll('a').forEach(function (a) {
-      a.className = 'block py-gutter-xs font-label text-label-lg text-light-on-surface hover:text-light-primary';
+      a.removeAttribute('class');
     });
 
     btn.addEventListener('click', function () {
-      drawer.classList.toggle('hidden');
+      drawer.hidden = !drawer.hidden;
+      btn.setAttribute('aria-expanded', String(!drawer.hidden));
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !drawer.hidden) {
+        drawer.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
     });
     rightBox.appendChild(btn);
     header.appendChild(drawer);
@@ -254,5 +328,6 @@
     formatCost: formatCost,
     formatRating: formatRating,
     getFoodImage: getFoodImage,
+    getCurrentLocality: getCurrentLocality,
   };
 })(window);
