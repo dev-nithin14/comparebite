@@ -1,30 +1,29 @@
 # CompareBite
 
-CompareBite is a restaurant discovery and comparison app with a FastAPI backend and a static HTML frontend.
+CompareBite is a restaurant discovery and comparison app with a FastAPI backend and a static HTML/CSS/JavaScript frontend. Its runtime catalog is based on the bundled Zomato-derived Bengaluru restaurant dataset; the app does not include Mysuru OpenStreetMap listings in the runtime catalog.
 
-## Run locally
+## Run a local demo
 
-Use Python 3.11, install the runtime dependencies, then start the app:
+From the repository root, install the dependencies if needed, then set the vector-store flag before starting the server:
 
 ```powershell
 python -m pip install -r requirements.txt
+$env:ENABLE_VECTOR_STORE = "false"
 python -m uvicorn src.api.main:app --reload
 ```
 
-Open `http://localhost:8000`. Set `GROQ_API_KEY` in the server environment to enable generated comparison summaries and the AI restaurant guide. The guide can search the bundled restaurant data, answer questions using retrieved reviews, explain app features, and prepare a comparison or filtered search for you to open. It does not book, pay, or change data. Without the key, the guide reports that it is unavailable; existing dataset-backed features continue to work.
+Open `http://localhost:8000`. With `ENABLE_VECTOR_STORE=false`, the app skips ChromaDB initialization and retrieves review evidence from the bundled Parquet data using keyword fallback. This is suitable for a local demo without opening or building a ChromaDB index. To use LLM features such as generated comparison summaries and the AI restaurant guide, configure `GROQ_API_KEY` in the server environment. The key is not needed for the non-LLM catalog and comparison features; keep it out of frontend code and source control.
 
-“Use Current Location” asks for browser permission, then sends the coordinates to OpenStreetMap's public Nominatim service to resolve a locality. CompareBite does not save the coordinates, and it cannot calculate exact distances because the restaurant dataset has no coordinates. Users can always enter a locality manually.
+The app can ask for browser location permission and uses OpenStreetMap's public Nominatim service to resolve a locality. Coordinates are not saved, and exact distances are not calculated because the restaurant catalog does not provide restaurant coordinates. Users can enter a locality manually.
 
-Restaurant comparison area options are drawn from both the catalog's `location` and `listed_in_city` fields. Selecting an area lists all matching restaurants from the available datasets.
+Restaurant comparison area options come from the catalog's `location` and `listed_in_city` fields. Selecting an area returns matching restaurants in the available Zomato-derived catalog.
 
 ## Deploy on Render
 
 The root `render.yaml` defines a free Python web service on the `main` branch. In Render, create a Blueprint from this repository and apply the configuration. The service deploys automatically when new commits are pushed.
 
-The free service sleeps after inactivity and has an ephemeral filesystem. The deployment disables ChromaDB because its generated index is not stored in the repository; review features use the included data with keyword-based retrieval instead. The Render Blueprint declares `GROQ_API_KEY` as a non-synced secret; provide a key from your Groq account in Render's environment settings to enable LLM summaries and the AI restaurant guide. Never put the key in frontend code or commit it to the repository.
+The free service sleeps after inactivity and has an ephemeral filesystem. The deployment disables ChromaDB because its generated index is not stored in the repository; review features use bundled Parquet review data with keyword-based retrieval instead. The Render Blueprint declares `GROQ_API_KEY` as a non-synced secret; configure a key in Render's environment settings to enable LLM features. Never put the key in frontend code or commit it to the repository.
 
 ## Dataset notes
 
-The Bengaluru catalog and review features use the bundled Zomato-derived dataset. The default catalog also includes 60 community-mapped Mysuru (Mysore) place listings in `data/supplemental/mysuru_openstreetmap.csv`, captured from OpenStreetMap/Nominatim on 2026-12-09. Mysuru records contain names, mapped categories, and available locality/address fields only; ratings, review counts, cuisine, and prices are not inferred. Current business availability is unverified.
-
-The Mysuru supplement is OpenStreetMap-derived data made available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) terms. The app displays attribution to [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and each record links to its source map object.
+The runtime catalog and review features use the bundled Zomato-derived dataset. Processed Parquet files provide restaurant metadata, review records, and food-item data. The catalog's ratings, votes, approximate costs, and review text reflect that dataset and may be incomplete or outdated. The runtime catalog is Zomato-only; OpenStreetMap/Nominatim is used for locality lookup, not to add restaurant listings.

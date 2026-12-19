@@ -2,11 +2,106 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 MIN_REVIEWS_FOR_COMPARISON = 3
 INSUFFICIENT_WINNER_MSG = "There is not enough reliable review evidence to declare a winner."
 INSUFFICIENT_DIMENSION_MSG = "Insufficient evidence"
+
+DIMENSION_EVIDENCE_CUES: dict[str, tuple[str, ...]] = {
+    "food": (
+        "food quality",
+        "dish quality",
+        "good food",
+        "great food",
+        "dosa",
+        "coffee",
+        "tea",
+        "biryani",
+        "taste",
+        "tastes",
+        "tasted",
+        "flavour",
+        "flavor",
+        "tasty",
+        "fresh",
+        "delicious",
+        "cold",
+        "bland",
+        "spicy",
+        "undercooked",
+        "overcooked",
+        "food was good",
+        "food is good",
+        # Explicit food mentions in combined complaints and ordinary word forms.
+        "food service is worst",
+    ),
+    "service": (
+        "service",
+        "staff",
+        "waiter",
+        "waitress",
+        "hospitality",
+        "attentive",
+        "rude",
+        "wait time",
+        "waiting time",
+    ),
+    "ambience": (
+        "ambience",
+        "atmosphere",
+        "seating",
+        "decor",
+        "crowd",
+        "crowded",
+        "noise",
+        "noisy",
+        "cramped",
+        "spacious",
+        "comfortable seating",
+        "no seating",
+    ),
+    "value": (
+        "value for money",
+        "price",
+        "prices",
+        "priced",
+        "cost",
+        "costs",
+        "expensive",
+        "overpriced",
+        "cheap",
+        "affordable",
+        "portion size",
+        "worth the price",
+        "worth the money",
+        "easy on the pocket",
+        "pay too much",
+    ),
+}
+
+
+def normalize_evidence_text(text: str) -> str:
+    """Normalize text for exact duplicate checks and phrase matching."""
+    return " ".join(re.sub(r"[^\w]+", " ", text.casefold()).split())
+
+
+def review_supports_dimension(review: dict[str, Any], dimension: str) -> bool:
+    """Check whether one review contains an explicit cue for a comparison dimension."""
+    cues = DIMENSION_EVIDENCE_CUES.get(dimension.lower().strip())
+    if not cues:
+        return False
+    text = f" {normalize_evidence_text(str(review.get('review_text', '')))} "
+    return any(f" {normalize_evidence_text(cue)} " in text for cue in cues)
+
+
+def filter_reviews_by_dimension(
+    reviews: list[dict[str, Any]],
+    dimension: str,
+) -> list[dict[str, Any]]:
+    """Keep only reviews that independently support the requested dimension."""
+    return [review for review in reviews if review_supports_dimension(review, dimension)]
 
 
 def check_sufficient_reviews(
@@ -19,16 +114,9 @@ def check_sufficient_reviews(
     return True, None
 
 
-def has_dimension_evidence(reviews: list[dict[str, Any]], keywords: list[str]) -> bool:
-    """Return True if at least one review mentions any keyword for the dimension."""
-    if not reviews:
-        return False
-    lowered_kws = [k.lower() for k in keywords]
-    for rev in reviews:
-        text = str(rev.get("review_text", "")).lower()
-        if any(kw in text for kw in lowered_kws):
-            return True
-    return False
+def has_dimension_evidence(reviews: list[dict[str, Any]], dimension: str) -> bool:
+    """Return True when at least one review independently supports a known dimension."""
+    return any(review_supports_dimension(review, dimension) for review in reviews)
 
 
 def format_drawback_claim(claim: str) -> str:

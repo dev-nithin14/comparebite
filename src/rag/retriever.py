@@ -13,11 +13,23 @@ if TYPE_CHECKING:
     from src.rag.vector_store import ReviewVectorStore
 
 ASPECT_QUERIES: dict[str, str] = {
-    "food": "food quality, taste, freshness, flavour, delicious, bland",
-    "service": "service, staff behaviour, waiter, slow, fast, hospitality",
-    "ambience": "ambience, atmosphere, seating, decor, crowd, noise",
-    "value": "value for money, price, expensive, affordable, portion size",
-    "hygiene": "hygiene, cleanliness, clean, dirty, sanitation, stale",
+    "food": "restaurant dishes and drinks: food taste, flavour, freshness, cooking quality, and meal quality",
+    "service": "restaurant staff and waiter service: hospitality, attentiveness, politeness, and waiting time",
+    "ambience": "dining atmosphere: ambience, seating comfort, decor, noise, and crowding",
+    "value": "food and drink value for money: prices, affordability, cost, and portion size",
+    "hygiene": "restaurant hygiene and food cleanliness: sanitation, clean dining areas, and food handling",
+}
+
+# A second wording helps recover reviews that use direct critique rather than
+# the broader category vocabulary, especially for sparse service/ambience data.
+ASPECT_QUERY_VARIANTS: dict[str, tuple[str, ...]] = {
+    "service": (
+        "restaurant staff service quality: slow, rude, unfriendly, inattentive, or helpful staff",
+    ),
+    "ambience": (
+        "restaurant ambience is poor or not good: noisy, crowded, uncomfortable, or no seating",
+        "ambience is not that good",
+    ),
 }
 
 
@@ -143,11 +155,31 @@ class ReviewRetriever:
         """Retrieve reviews for a specific dining aspect (food, service, ambience, value, hygiene)."""
         aspect_key = aspect.lower().strip()
         query = ASPECT_QUERIES.get(aspect_key, aspect)
-        return self.retrieve_for_restaurant(
-            restaurant_id=restaurant_id,
-            query=query,
-            top_k=top_k,
-        )
+        queries = (query, *ASPECT_QUERY_VARIANTS.get(aspect_key, ()))
+        result_sets = [
+            self.retrieve_for_restaurant(
+                restaurant_id=restaurant_id,
+                query=variant,
+                top_k=top_k,
+            )
+            for variant in queries
+        ]
+        merged: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for rank in range(top_k):
+            for results in result_sets:
+                if rank >= len(results):
+                    continue
+                review = results[rank]
+                key = str(review.get("review_id") or review.get("chunk_id") or "")
+                if not key:
+                    key = " ".join(str(review.get("review_text", "")).casefold().split())
+                if key and key not in seen:
+                    seen.add(key)
+                    merged.append(review)
+                    if len(merged) == top_k:
+                        return merged
+        return merged
 
     def retrieve_food_item_reviews(
         self,

@@ -455,10 +455,154 @@
     header.appendChild(drawer);
   }
 
+  function injectMotionAssets() {
+    if (!document.getElementById('cb-motion-css')) {
+      var link = document.createElement('link');
+      link.id = 'cb-motion-css';
+      link.rel = 'stylesheet';
+      link.href = '../shared/motion.css?v=2';
+      document.head.appendChild(link);
+    }
+    if (!document.getElementById('cb-scroll-progress')) {
+      var bar = document.createElement('div');
+      bar.id = 'cb-scroll-progress';
+      document.body.appendChild(bar);
+      window.addEventListener('scroll', function () {
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0;
+        bar.style.width = pct.toFixed(1) + '%';
+      }, { passive: true });
+    }
+    if (!document.getElementById('cb-ambient-bg')) {
+      var bg = document.createElement('div');
+      bg.id = 'cb-ambient-bg';
+      bg.innerHTML = '<div class="cb-orb cb-orb-1"></div><div class="cb-orb cb-orb-2"></div>';
+      document.body.insertBefore(bg, document.body.firstChild);
+    }
+    if (!document.getElementById('cb-cuisine-ticker')) {
+      var header = document.querySelector('header');
+      if (header && header.parentNode) {
+        var ticker = document.createElement('div');
+        ticker.id = 'cb-cuisine-ticker';
+        var items = '<span>🍽️ 12,137+ Zomato Restaurants</span><span>★ 30,670+ Customer Reviews</span><span>• South Indian &amp; Masala Dosa</span><span>• North Indian &amp; Biryani</span><span>• Cafe &amp; Filter Coffee</span><span>• Side-by-Side 4-Dimension Comparison</span><span>• Customer-Reported Drawbacks</span><span>• Most Mentioned Food Leaderboard</span>';
+        ticker.innerHTML = '<div class="cb-ticker-track">' + items + items + '</div>';
+        header.parentNode.insertBefore(ticker, header.nextSibling);
+      }
+    }
+  }
+
+  function attachCardTilt(el) {
+    if (el.dataset.cbTilt) return;
+    el.dataset.cbTilt = '1';
+    el.addEventListener('mousemove', function (e) {
+      var rect = el.getBoundingClientRect();
+      var x = (e.clientX - rect.left) / rect.width - 0.5;
+      var y = (e.clientY - rect.top) / rect.height - 0.5;
+      el.style.transform = 'perspective(700px) rotateX(' + (-y * 4).toFixed(2) + 'deg) rotateY(' + (x * 4).toFixed(2) + 'deg) translateY(-4px)';
+    });
+    el.addEventListener('mouseleave', function () {
+      el.style.transform = '';
+    });
+  }
+
+  function observeReveals() {
+    var targets = document.querySelectorAll('main section, main article');
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(function (el) { el.classList.add('cb-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('cb-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06 });
+
+    function register(el, idx) {
+      if (el.dataset.cbObserved) return;
+      el.dataset.cbObserved = '1';
+      el.classList.add('cb-reveal');
+      el.style.animationDelay = Math.min(idx * 45, 270) + 'ms';
+      io.observe(el);
+      if (el.tagName === 'ARTICLE' || el.matches('a.rounded-lg')) {
+        attachCardTilt(el);
+      }
+    }
+
+    targets.forEach(register);
+
+    var mainEl = document.querySelector('main');
+    if (mainEl && 'MutationObserver' in window) {
+      var mo = new MutationObserver(function () {
+        mainEl.querySelectorAll('article, section').forEach(register);
+      });
+      mo.observe(mainEl, { childList: true, subtree: true });
+    }
+  }
+
+  function attachBackButton() {
+    if (window.location.pathname.indexOf('HomePage.html') !== -1) return;
+    var header = document.querySelector('header');
+    if (!header || document.getElementById('cb-back-btn')) return;
+    var container = header.querySelector('.mx-auto');
+    if (!container) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'cb-back-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Go back to previous page');
+    btn.className = 'inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low shrink-0';
+    btn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span><span class="hidden sm:inline">Back</span>';
+    btn.addEventListener('click', function () {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '../home/HomePage.html';
+      }
+    });
+    container.insertBefore(btn, container.firstChild);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    injectMotionAssets();
+    attachBackButton();
     updateHeaderLocalityUI(getStoredLocality());
     attachMobileNav();
+    observeReveals();
   });
+
+  function getFoodImageUrl(foodName) {
+    var q = (foodName || '').toLowerCase();
+    var map = [
+      [['cake', 'pastry', 'cupcake', 'cheesecake', 'tiramisu', 'red velvet'], 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=240&q=80'],
+      [['brownie', 'chocolate', 'lava'], 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=240&q=80'],
+      [['ice cream', 'gelato', 'sundae', 'kulfi', 'falooda'], 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=240&q=80'],
+      [['waffle', 'pancake', 'crepe'], 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=240&q=80'],
+      [['pizza', 'margherita', 'pepperoni'], 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=240&q=80'],
+      [['burger', 'sliders'], 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=240&q=80'],
+      [['pasta', 'spaghetti', 'alfredo', 'arrabbiata', 'penne', 'lasagna'], 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=240&q=80'],
+      [['biryani', 'pulao', 'fried rice'], 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=240&q=80'],
+      [['dosa', 'idli', 'vada', 'uttapam', 'tiffin'], 'https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=240&q=80'],
+      [['noodles', 'chowmein', 'hakka', 'ramen', 'pad thai'], 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=240&q=80'],
+      [['momos', 'dumpling', 'dimsum'], 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=240&q=80'],
+      [['sandwich', 'sub', 'toast', 'panini'], 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=240&q=80'],
+      [['fries', 'nachos', 'wings'], 'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=240&q=80'],
+      [['coffee', 'cappuccino', 'latte', 'espresso', 'mocha'], 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=240&q=80'],
+      [['tea', 'chai', 'matcha'], 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=240&q=80'],
+      [['shake', 'smoothie', 'mojito', 'juice', 'lassi'], 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=240&q=80'],
+      [['chicken', 'tandoori', 'tikka', 'kebab', 'butter chicken', 'curry', 'paneer', 'naan', 'roti', 'paratha', 'thali', 'dal'], 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=240&q=80'],
+      [['salad', 'bowl', 'soup'], 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=240&q=80'],
+    ];
+    for (var i = 0; i < map.length; i++) {
+      var keys = map[i][0];
+      for (var j = 0; j < keys.length; j++) {
+        if (q.indexOf(keys[j]) !== -1) return map[i][1];
+      }
+    }
+    return 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=240&q=80';
+  }
 
   global.CompareBite = {
     apiGet: apiGet,

@@ -12,11 +12,17 @@ def test_prompt_builders_include_grounding_data():
     reviews_a = [{"review_rating": "Rated 5.0", "review_text": "Crispy masala dosa."}]
     reviews_b = [{"review_rating": "Rated 4.0", "review_text": "Good filter coffee."}]
 
-    comp_prompt = build_comparison_prompt(meta_a, reviews_a, meta_b, reviews_b, "breakfast")
+    dimensions_a = {"food": {"evidence": reviews_a}}
+    dimensions_b = {"food": {"evidence": reviews_b}}
+    comp_prompt = build_comparison_prompt(meta_a, dimensions_a, meta_b, dimensions_b, "breakfast")
     assert "Mane Thindi" in comp_prompt
     assert "Bengaluru Coffee House" in comp_prompt
     assert "Crispy masala dosa." in comp_prompt
     assert "User Preference: breakfast" in comp_prompt
+    assert "Food evidence" in comp_prompt
+    assert "Service evidence" in comp_prompt
+    assert "Insufficient evidence" in comp_prompt
+    assert "Do not name a winner" in comp_prompt
 
     drawback_prompt = build_drawback_prompt(meta_a, reviews_a)
     assert "Mane Thindi" in drawback_prompt

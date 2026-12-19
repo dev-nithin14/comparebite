@@ -8,7 +8,7 @@ from typing import Any
 _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f\ufffd]")
 _REPEATED_FA_NOISE = re.compile(r"\b(?:f+a+\s+){2,}f+a+\b", re.IGNORECASE)
 _STRETCHED_FA_NOISE = re.compile(r"\bf+a{2,}\b", re.IGNORECASE)
-_FA_TOKEN = re.compile(r"\bfa(?:\s+fa\b)?", re.IGNORECASE)
+_FA_TOKEN = re.compile(r"\bfa\b(?:\s+fa\b)?", re.IGNORECASE)
 
 
 def _normalize_fa(match: re.Match[str]) -> str:

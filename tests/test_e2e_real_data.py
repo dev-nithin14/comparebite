@@ -20,9 +20,24 @@ def test_real_dataset_and_frontend_serving(tmp_path, monkeypatch):
     health = client.get("/api/health")
     assert health.status_code == 200
     h = health.json()
-    assert h["restaurants_count"] == 12197
+    zomato_restaurants = pd.read_parquet(
+        Path(__file__).resolve().parents[1]
+        / "data"
+        / "processed"
+        / "restaurants.parquet"
+    )
+    assert h["restaurants_count"] == len(zomato_restaurants)
     assert h["reviews_count"] == 30670
     assert h["food_items_count"] == 23525
+
+    runtime_catalog = client.get("/api/restaurants?limit=20000")
+    assert runtime_catalog.status_code == 200
+    runtime_catalog_data = runtime_catalog.json()
+    assert runtime_catalog_data["total_matches"] == len(zomato_restaurants)
+    assert {
+        restaurant["restaurant_id"]
+        for restaurant in runtime_catalog_data["restaurants"]
+    } == set(zomato_restaurants["restaurant_id"].astype(str))
 
     # 2. Discover real restaurants in Indiranagar
     disc = client.get("/api/discover?location=Indiranagar&limit=5")

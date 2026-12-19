@@ -221,10 +221,10 @@
 
     var suggestions = element('div', 'cb-assistant-suggestions');
     [
-      'Show fast food in Mysore',
-      'Find cafes in Mysuru',
-      'Compare Jalsa and Spice Elephant',
-      'What do reviews say about service at Jalsa?',
+      'Find cafes in Indiranagar',
+      'Best biryani in Koramangala',
+      'Compare Mane Thindi and Bengaluru Coffee House',
+      'What do reviews say about Toit?',
     ].forEach(function (prompt) {
       var suggestion = element('button', 'cb-assistant-suggestion', prompt);
       suggestion.type = 'button';

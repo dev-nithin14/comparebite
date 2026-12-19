@@ -86,6 +86,8 @@ class AssistantPlanError(ValueError):
 class AssistantPlan(BaseModel):
     """Allowlisted intent and arguments emitted by the model planner."""
 
+    model_config = {"extra": "ignore"}
+
     intent: Literal[
         "search_restaurants",
         "prepare_comparison",
@@ -117,6 +119,58 @@ class ConciergeContext(Protocol):
     recommendation_service: RecommendationService
     comparison_service: ComparisonService
     retriever: ReviewRetriever
+
+
+def _deterministic_fallback_plan(
+    message: str,
+    history: list[dict[str, str]] | None = None,
+) -> AssistantPlan:
+    """Build a safe, deterministic AssistantPlan if the LLM planner output is malformed."""
+    import re
+
+    text = message.strip()
+    lowered = text.lower()
+
+    # Handle follow-up disambiguation reply like "Jalsa (Marathahalli)"
+    loc_match = re.match(r"^(.+?)\s*\(([^)]+)\)\s*$", text)
+    if loc_match and history:
+        chosen_name = loc_match.group(1).strip()
+        chosen_loc = loc_match.group(2).strip()
+        for turn in reversed(history):
+            if turn.get("role") == "user":
+                prev = turn.get("content", "")
+                if "compare" in prev.lower() or " vs " in prev.lower():
+                    cleaned_prev = re.sub(r"^(compare|please compare)\s+", "", prev, flags=re.IGNORECASE).strip()
+                    parts = re.split(r"\s+(?:vs\.?|versus|and)\s+", cleaned_prev, maxsplit=1, flags=re.IGNORECASE)
+                    if len(parts) == 2:
+                        a_name = parts[0].strip(" ?.")
+                        b_name = parts[1].strip(" ?.")
+                        if chosen_name.lower() in a_name.lower():
+                            return AssistantPlan(
+                                intent="prepare_comparison",
+                                restaurant_a=chosen_name,
+                                restaurant_a_location=chosen_loc,
+                                restaurant_b=b_name,
+                            )
+                        return AssistantPlan(
+                            intent="prepare_comparison",
+                            restaurant_a=a_name,
+                            restaurant_b=chosen_name,
+                            restaurant_b_location=chosen_loc,
+                        )
+
+    if "compare" in lowered or " vs " in lowered or " versus " in lowered:
+        cleaned = re.sub(r"^(compare|please compare)\s+", "", text, flags=re.IGNORECASE).strip()
+        parts = re.split(r"\s+(?:vs\.?|versus|and)\s+", cleaned, maxsplit=1, flags=re.IGNORECASE)
+        if len(parts) == 2 and parts[0].strip() and parts[1].strip():
+            return AssistantPlan(
+                intent="prepare_comparison",
+                restaurant_a=parts[0].strip(" ?."),
+                restaurant_b=parts[1].strip(" ?."),
+            )
+    if any(w in lowered for w in ("how does", "what is comparebite", "help", "features")):
+        return AssistantPlan(intent="system_help", question=text)
+    return AssistantPlan(intent="search_restaurants", query=text[:120])
 
 
 def respond_to_concierge(
@@ -153,9 +207,16 @@ def respond_to_concierge(
             system_prompt=ROUTER_SYSTEM_PROMPT,
             max_tokens=350,
         )
-        plan = AssistantPlan(**json.loads(raw_plan))
-    except (json.JSONDecodeError, TypeError, ValidationError) as exc:
-        raise AssistantPlanError("The assistant returned an invalid action plan. Please rephrase and try again.") from exc
+        cleaned_plan = raw_plan.strip()
+        if cleaned_plan.startswith("```"):
+            cleaned_plan = cleaned_plan.strip("`").lstrip("json").strip()
+        start_idx = cleaned_plan.find("{")
+        end_idx = cleaned_plan.rfind("}")
+        if start_idx != -1 and end_idx != -1 and end_idx > start_idx:
+            cleaned_plan = cleaned_plan[start_idx : end_idx + 1]
+        plan = AssistantPlan(**json.loads(cleaned_plan))
+    except Exception:
+        plan = _deterministic_fallback_plan(safe_message, safe_history)
 
     if plan.intent == "clarify":
         return {

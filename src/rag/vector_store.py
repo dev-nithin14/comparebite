@@ -24,16 +24,41 @@ class ReviewVectorStore:
         persist_dir: Path | str = DEFAULT_CHROMA_DIR,
         collection_name: str = DEFAULT_COLLECTION_NAME,
         embedding_model: EmbeddingModel | None = None,
+        existing_only: bool = False,
     ) -> None:
         self.persist_dir = Path(persist_dir)
-        self.persist_dir.mkdir(parents=True, exist_ok=True)
+        if existing_only:
+            if collection_name != DEFAULT_COLLECTION_NAME:
+                raise ValueError(
+                    f"Existing-only mode requires collection '{DEFAULT_COLLECTION_NAME}'."
+                )
+            if not self.persist_dir.is_dir():
+                raise FileNotFoundError(
+                    f"ChromaDB directory does not exist: {self.persist_dir}"
+                )
+            if not (self.persist_dir / "chroma.sqlite3").is_file():
+                raise FileNotFoundError(
+                    f"ChromaDB database file 'chroma.sqlite3' does not exist in {self.persist_dir}."
+                )
+        else:
+            self.persist_dir.mkdir(parents=True, exist_ok=True)
         self.collection_name = collection_name
+        self.existing_only = existing_only
         self.embedding_model = embedding_model or EmbeddingModel()
         self._client = chromadb.PersistentClient(path=str(self.persist_dir))
-        self._collection = self._client.get_or_create_collection(
-            name=self.collection_name,
-            metadata={"hnsw:space": "cosine"},
-        )
+        if self.existing_only:
+            try:
+                self._collection = self._client.get_collection(name=self.collection_name)
+            except chromadb.errors.NotFoundError as exc:
+                raise LookupError(
+                    f"ChromaDB collection '{self.collection_name}' does not exist "
+                    f"in {self.persist_dir}."
+                ) from exc
+        else:
+            self._collection = self._client.get_or_create_collection(
+                name=self.collection_name,
+                metadata={"hnsw:space": "cosine"},
+            )
 
     def count(self) -> int:
         """Return total number of stored review chunks."""
@@ -52,6 +77,8 @@ class ReviewVectorStore:
           - cuisines (str | None)
           - location (str | None)
         """
+        if self.existing_only:
+            raise RuntimeError("Cannot upsert chunks when the vector store is opened existing-only.")
         if not chunks:
             return 0
 

@@ -105,3 +105,9 @@ def test_extract_structured_reviews_filters_noise_and_cleans_prefix(tmp_path):
     assert extracted["source_record_id"].tolist() == ["useful"]
     assert extracted["review_text"].tolist() == ["Great food for money."]
     assert clean_review_text("Chicken Fa Fa is good") == "Chicken Fa Fa is good"
+
+
+def test_clean_review_text_preserves_fast_and_cleans_standalone_fa():
+    assert clean_review_text("Service here is usually fast.") == "Service here is usually fast."
+    assert clean_review_text("Great food fa money.") == "Great food for money."
+    assert clean_review_text("faa faaa faaa") is None

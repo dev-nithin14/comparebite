@@ -37,58 +37,29 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["CompareBite"])
 
 PROCESSED_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"
-SUPPLEMENTAL_RESTAURANTS_PATH = (
-    PROCESSED_DIR.parent / "supplemental" / "mysuru_openstreetmap.csv"
-)
 ZOMATO_DATASET_URL = "https://huggingface.co/datasets/ManikaSaini/zomato-restaurant-recommendation"
 
 
 def _load_restaurant_catalog() -> pd.DataFrame:
-    """Load the Bengaluru review dataset with sourced, listing-only Mysuru places."""
+    """Load the Zomato restaurant catalog."""
     restaurants = pd.read_parquet(PROCESSED_DIR / "restaurants.parquet").copy()
     restaurants["data_source"] = "Zomato-derived review dataset"
     restaurants["source_url"] = ZOMATO_DATASET_URL
     if "city_aliases" not in restaurants.columns:
         restaurants["city_aliases"] = pd.NA
 
-    supplemental = pd.read_csv(SUPPLEMENTAL_RESTAURANTS_PATH)
-    required_columns = {
-        "restaurant_id",
-        "name",
-        "location",
-        "listed_in_city",
-        "address",
-        "rest_type",
-        "city_aliases",
-        "data_source",
-        "source_url",
-    }
-    missing_columns = required_columns.difference(supplemental.columns)
-    if missing_columns:
-        raise ValueError(
-            "The Mysuru listing catalog is missing required columns: "
-            + ", ".join(sorted(missing_columns))
-        )
-    if supplemental["restaurant_id"].duplicated().any():
-        raise ValueError("The Mysuru listing catalog contains duplicate restaurant IDs.")
-
-    for column in supplemental.columns:
-        if column not in restaurants.columns:
-            restaurants[column] = pd.NA
-    for column in restaurants.columns:
-        if column not in supplemental.columns:
-            supplemental[column] = pd.NA
-
-    return pd.concat(
-        [restaurants, supplemental[restaurants.columns]],
-        ignore_index=True,
-    )
+    return restaurants
 
 
 def _create_review_vector_store() -> ReviewVectorStore:
     from src.rag.vector_store import ReviewVectorStore
 
-    return ReviewVectorStore()
+    persist_dir = os.getenv("CHROMA_PERSIST_DIR")
+    if persist_dir is None:
+        return ReviewVectorStore()
+    if not persist_dir.strip():
+        raise ValueError("CHROMA_PERSIST_DIR must not be empty.")
+    return ReviewVectorStore(persist_dir=persist_dir.strip(), existing_only=True)
 
 
 class AppContext:

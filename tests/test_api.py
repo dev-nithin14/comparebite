@@ -541,12 +541,12 @@ def test_assistant_requires_provider_and_rejects_instruction_override(tmp_path: 
         set_context(None)
 
 
-def test_default_catalog_merges_mysuru_listings_and_preserves_sources(
+def test_default_catalog_uses_zomato_only_and_skips_osm_csv(
     tmp_path: Path, monkeypatch
 ):
     processed_dir = tmp_path / "processed"
     processed_dir.mkdir()
-    pd.DataFrame(
+    zomato_restaurants = pd.DataFrame(
         [
             {
                 "restaurant_id": "blr_mysore_road",
@@ -561,22 +561,34 @@ def test_default_catalog_merges_mysuru_listings_and_preserves_sources(
                 "approx_cost_for_two": 300.0,
             }
         ]
-    ).to_parquet(processed_dir / "restaurants.parquet")
+    )
+    zomato_restaurants.to_parquet(processed_dir / "restaurants.parquet")
     monkeypatch.setattr("src.api.routes.PROCESSED_DIR", processed_dir)
 
-    catalog = _load_restaurant_catalog()
-    osm_rows = catalog[catalog["data_source"] == "OpenStreetMap"]
+    osm_csv = processed_dir.parent / "supplemental" / "mysuru_openstreetmap.csv"
+    original_read_csv = pd.read_csv
+    osm_csv_reads = []
 
-    assert len(osm_rows) == 60
-    assert osm_rows["restaurant_id"].is_unique
-    assert osm_rows["source_url"].str.startswith("https://www.openstreetmap.org/").all()
-    assert osm_rows["rate"].isna().all()
-    assert osm_rows["votes"].isna().all()
+    def reject_osm_catalog_csv(filepath, *args, **kwargs):
+        if Path(filepath).resolve() == osm_csv.resolve():
+            osm_csv_reads.append(Path(filepath))
+            raise AssertionError("The runtime catalog must not read the OSM CSV.")
+        return original_read_csv(filepath, *args, **kwargs)
+
+    with monkeypatch.context() as scoped_monkeypatch:
+        scoped_monkeypatch.setattr("src.api.routes.pd.read_csv", reject_osm_catalog_csv)
+        catalog = _load_restaurant_catalog()
+
+    assert not osm_csv_reads
+    assert catalog["restaurant_id"].tolist() == zomato_restaurants["restaurant_id"].tolist()
+    assert catalog["data_source"].tolist() == ["Zomato-derived review dataset"]
+    assert catalog["source_url"].tolist() == [
+        "https://huggingface.co/datasets/ManikaSaini/zomato-restaurant-recommendation"
+    ]
 
     from src.location.location_matcher import LocationMatcher
 
     matcher = LocationMatcher(catalog)
-    assert len(matcher.match_by_locality("Mysore")) == 60
     assert matcher.match_by_locality("Mysore Road")["restaurant_id"].tolist() == [
         "blr_mysore_road"
     ]
